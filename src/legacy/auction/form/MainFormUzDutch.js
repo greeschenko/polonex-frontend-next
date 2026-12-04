@@ -1,0 +1,622 @@
+import React from "react";
+import { makeStyles } from "@material-ui/core/styles";
+import Btn from "../../components/Btn.js";
+import Grid from "@material-ui/core/Grid";
+import TextField from "@material-ui/core/TextField";
+import InputAdornment from "@material-ui/core/InputAdornment";
+
+import DateFnsUtils from "@date-io/date-fns"; // choose your lib
+import { DateTimePicker, MuiPickersUtilsProvider } from "@material-ui/pickers";
+import ukLocale from "date-fns/locale/uk";
+
+import MenuItem from "@material-ui/core/MenuItem";
+
+import FormControlLabel from "@material-ui/core/FormControlLabel";
+import Checkbox from "@material-ui/core/Checkbox";
+import Box from "@material-ui/core/Box";
+
+const useStyles = makeStyles((theme) => ({
+    root: {
+        padding: "2em",
+    },
+    bottombtn: {
+        paddingTop: "2em",
+        textAlign: "right",
+    },
+    formControl: {
+        margin: theme.spacing(1),
+    },
+}));
+
+export default function MainForm(props) {
+    const classes = useStyles();
+
+    const [selectedDate, setSelectedDate] = React.useState(null);
+    const [init, setInit] = React.useState(0);
+    const [showPreviousAuctionId, setShowPreviousAuctionId] = React.useState(false);
+    const [showDiscont, setShowDiscont] = React.useState(false);
+
+    const handleDateChange = (date) => {
+        setSelectedDate(date);
+    };
+
+    React.useEffect(() => {
+        console.log(props.formdata.tenderAttempts);
+        if (props.formdata.tenderAttempts > 1) {
+            setShowPreviousAuctionId(true);
+            if (props.formdata.discount.discount) {
+                setShowDiscont(true);
+            }
+        } else {
+            const name = "previousAuctionId";
+            const updatePath = name.split(".");
+            const [key] = updatePath;
+
+            props.setFormdata({
+                [key]: "",
+            });
+
+            props.setFormdataerrs({
+                [key]: "",
+            });
+            setShowPreviousAuctionId(false);
+            setShowDiscont(false);
+        }
+    }, [props.formdata.tenderAttempts]);
+
+    const handleNext = (e) => {
+        e.preventDefault();
+        var haserr = false;
+
+        var requiredList = [
+            "lotId",
+            "title.uk_UA",
+            "description.uk_UA",
+            "value.amount",
+            //"guarantee.amount",
+            "auctionPeriod.startDate",
+        ];
+
+        for (var prop in requiredList) {
+            var e = requiredList[prop];
+            var v = e.split(".").reduce((o, i) => o[i], props.formdata);
+            if (v == "") {
+                var updatePath = e.split(".");
+
+                if (updatePath.length === 1) {
+                    const [key] = updatePath;
+
+                    props.setFormdataerrs({
+                        [key]: "Поле обовʼязкове для заповнення",
+                    });
+                }
+
+                if (updatePath.length >= 2) {
+                    props.setFormdataerrs({
+                        _path: updatePath,
+                        _value: "Поле обовʼязкове для заповнення",
+                    });
+                }
+                haserr = true;
+            }
+        }
+
+        if (props.formdata.tenderAttempts > 1 && props.formdata.previousAuctionId == "") {
+            const name = "previousAuctionId";
+            const updatePath = name.split(".");
+            const [key] = updatePath;
+
+            props.setFormdataerrs({
+                [key]: "Поле обовʼязкове при повторній публікації аукціону",
+            });
+            haserr = true;
+        }
+
+        //if (parseFloat((props.formdata.value.amount / 100).toFixed(2)) > props.formdata.minimalStep.amount) {
+        //    const name = "minimalStep.amount";
+        //    const updatePath = name.split(".");
+        //
+        //    props.setFormdataerrs({
+        //        _path: updatePath,
+        //        _value: "величина кроку аукціону має бути не менша 1% від початкової вартості лоту",
+        //    });
+        //    haserr = true;
+        //}
+
+        if (haserr) {
+            return false;
+        }
+
+        props.setFormStep("item");
+        setTimeout(function() {
+            window.scrollTo(0, 0);
+        }, 300);
+    };
+
+    function dateIsValid(date) {
+        return !Number.isNaN(new Date(date).getTime());
+    }
+
+    React.useEffect(() => {
+        const name = "auctionPeriod.startDate";
+
+        const updatePath = name.split(".");
+
+        if (selectedDate != null && selectedDate != "" && dateIsValid(selectedDate)) {
+            var date = selectedDate.toISOString();
+            if (props.formdata.sellingMethod == "railwayCargo-english") {
+                const datelist = date.split("T");
+                date = datelist[0];
+            }
+
+            props.setFormdata({
+                _path: updatePath,
+                _value: date,
+            });
+
+            props.setFormdataerrs({
+                _path: updatePath,
+                _value: "",
+            });
+        }
+
+        console.log(selectedDate);
+    }, [selectedDate]);
+
+    React.useEffect(() => {
+        if (selectedDate == null && props.formdata.auctionPeriod.startDate != "") {
+            console.log("DATE DATE");
+            console.log(new Date(props.formdata.auctionPeriod.startDate));
+            setSelectedDate(new Date(props.formdata.auctionPeriod.startDate));
+        }
+    }, [props.formdata]);
+
+    return (
+        <div className={classes.root}>
+            <div>
+                {props.config.PROISTEST ? (
+                    <TextField
+                        id="sellingMethod"
+                        name="sellingMethod"
+                        margin="normal"
+                        fullWidth
+                        select
+                        label="Тип процедури"
+                        value={props.formdata.sellingMethod}
+                        onChange={props.handleChange}
+                    >
+                        <MenuItem value="railwayCargo-dutch">railwayCargo-dutch</MenuItem>
+                        <MenuItem value="railwayCargo-dutch-fast">railwayCargo-dutch-fast</MenuItem>
+                        <MenuItem value="railwayCargo-dutch-fast-manual">railwayCargo-dutch-fast-manual</MenuItem>
+                        <MenuItem value="railwayCargo-dutch-initial-qualification">railwayCargo-dutch-initial-qualification</MenuItem>
+                        <MenuItem value="railwayCargo-dutch-initial-auction">railwayCargo-dutch-initial-auction</MenuItem>
+                        <MenuItem value="railwayCargo-dutch-initial-auction-manual">railwayCargo-dutch-initial-auction-manual</MenuItem>
+                    </TextField>
+                ) : (
+                    ""
+                )}
+                <TextField
+                    id="carryType"
+                    name="carryType"
+                    margin="normal"
+                    fullWidth
+                    select
+                    label="Тип аукціону"
+                    value={props.formdata.carryType}
+                    onChange={props.handleChange}
+                >
+                    <MenuItem value={"0"}>Перевезення групами вагонів</MenuItem>
+                    <MenuItem value={"1"}>Перевезення маршрутами відправника</MenuItem>
+                    <MenuItem value={"2"}>Продаж обсягу перевезення</MenuItem>
+                    <MenuItem value={"5"}>Перевезення групами вагонів (діапазон навантаження більше місяця)</MenuItem>
+                    <MenuItem value={"6"}>Перевезення маршрутами відправника (діапазон навантаження більше місяця)</MenuItem>
+                    <MenuItem value={"7"}>Перевезення обсягу групами вагонів</MenuItem>
+                </TextField>
+                <TextField
+                    margin="normal"
+                    fullWidth
+                    id="title.uk_UA"
+                    name="title.uk_UA"
+                    required
+                    value={props.formdata.title.uk_UA}
+                    onChange={props.handleChange}
+                    label="Назва аукціону"
+                    error={props.formdataerrs.title.uk_UA == "" ? false : true}
+                    helperText={props.formdataerrs.title.uk_UA}
+                />
+                <TextField
+                    margin="normal"
+                    fullWidth
+                    id="description.uk_UA"
+                    name="description.uk_UA"
+                    required
+                    value={props.formdata.description.uk_UA}
+                    onChange={props.handleChange}
+                    label="Опис аукціону"
+                    variant="outlined"
+                    multiline
+                    rows={2}
+                    rowsMax={6}
+                    error={props.formdataerrs.description.uk_UA == "" ? false : true}
+                    helperText={props.formdataerrs.description.uk_UA}
+                />
+                <Grid container spacing={4}>
+                    <Grid xs={6} item>
+                        <TextField
+                            margin="normal"
+                            fullWidth
+                            id="lotId"
+                            name="lotId"
+                            required
+                            value={props.formdata.lotId}
+                            onChange={props.handleChange}
+                            label="Номер лота"
+                            error={props.formdataerrs.lotId == "" ? false : true}
+                            helperText={props.formdataerrs.lotId}
+                        />
+                        <Grid direction="row" justify="flex-start" alignItems="flex-end" container spacing={4}>
+                            <Grid xs={8} item>
+                                <TextField
+                                    margin="normal"
+                                    fullWidth
+                                    id="value.amount"
+                                    name="value.amount"
+                                    required
+                                    value={props.formdata.value.amount}
+                                    onChange={props.handleChange}
+                                    label="Стартова ціна"
+                                    type="number"
+                                    InputProps={{
+                                        endAdornment: <InputAdornment position="end">Грн.</InputAdornment>,
+                                    }}
+                                    onKeyUp={(e) => {
+                                        if (e.target.value == 0) {
+                                            e.target.select();
+                                        }
+                                    }}
+                                    onClick={(e) => {
+                                        if (e.target.value == 0) {
+                                            e.target.select();
+                                        }
+                                    }}
+                                    onWheel={(e) => e.target.blur()}
+                                />
+                            </Grid>
+                            <Grid xs={4} item>
+                                <FormControlLabel
+                                    value={props.formdata.value.valueAddedTaxIncluded}
+                                    control={
+                                        <Checkbox
+                                            id="value.valueAddedTaxIncluded"
+                                            name="value.valueAddedTaxIncluded"
+                                            value={props.formdata.value.valueAddedTaxIncluded}
+                                            checked={props.formdata.value.valueAddedTaxIncluded}
+                                            onChange={() => {
+                                                const name = "value.valueAddedTaxIncluded";
+                                                const updatePath = name.split(".");
+                                                props.setFormdata({
+                                                    _path: updatePath,
+                                                    _value: !props.formdata.value.valueAddedTaxIncluded,
+                                                });
+                                            }}
+                                            color="primary"
+                                        />
+                                    }
+                                    label="з ПДВ"
+                                    labelPlacement="end"
+                                />
+                            </Grid>
+                        </Grid>
+                        <TextField
+                            margin="normal"
+                            fullWidth
+                            id="dutchStep.dutchStepQuantity"
+                            name="dutchStep.dutchStepQuantity"
+                            required
+                            value={props.formdata.dutchStep.dutchStepQuantity}
+                            onChange={props.handleChange}
+                            label="Кількість кроків"
+                            type="number"
+                            error={
+                                props.formdataerrs.dutchStep.dutchStepQuantity == "99" ||
+                                    props.formdataerrs.dutchStep.dutchStepQuantity == ""
+                                    ? false
+                                    : true
+                            }
+                            helperText={
+                                props.formdataerrs.dutchStep.dutchStepQuantity == "99" ||
+                                    props.formdataerrs.dutchStep.dutchStepQuantity == ""
+                                    ? ""
+                                    : props.formdataerrs.dutchStep.dutchStepQuantity
+                            }
+                            onKeyUp={(e) => {
+                                if (e.target.value == 0) {
+                                    e.target.select();
+                                }
+                            }}
+                            onClick={(e) => {
+                                if (e.target.value == 0) {
+                                    e.target.select();
+                                }
+                            }}
+                            onWheel={(e) => e.target.blur()}
+                        />
+                        <TextField
+                            margin="normal"
+                            fullWidth
+                            id="dutchStep.dutchStepPercent"
+                            name="dutchStep.dutchStepPercent"
+                            required
+                            disabled
+                            value={props.formdata.dutchStep.dutchStepPercent}
+                            onChange={props.handleChange}
+                            label="Відсоток зниження, %"
+                            type="number"
+                            InputProps={{
+                                endAdornment: <InputAdornment position="end">%</InputAdornment>,
+                            }}
+                            onKeyUp={(e) => {
+                                if (e.target.value == 0) {
+                                    e.target.select();
+                                }
+                            }}
+                            onClick={(e) => {
+                                if (e.target.value == 0) {
+                                    e.target.select();
+                                }
+                            }}
+                            onWheel={(e) => e.target.blur()}
+                        />
+
+                        <Grid direction="row" justify="flex-start" alignItems="flex-end" container spacing={4}>
+                            <Grid xs={12} item>
+                                <TextField
+                                    margin="normal"
+                                    fullWidth
+                                    id="registrationFee.amount"
+                                    name="registrationFee.amount"
+                                    value={props.formdata.registrationFee.amount}
+                                    onChange={props.handleChange}
+                                    label="Реєстраційний внесок"
+                                    type="number"
+                                    error={
+                                        props.formdataerrs.registrationFee.amount == "1" || props.formdataerrs.registrationFee.amount == ""
+                                            ? false
+                                            : true
+                                    }
+                                    helperText={
+                                        props.formdataerrs.registrationFee.amount == "1" || props.formdataerrs.registrationFee.amount == ""
+                                            ? ""
+                                            : props.formdataerrs.registrationFee.amount
+                                    }
+                                    InputProps={{
+                                        endAdornment: <InputAdornment position="end">Грн.</InputAdornment>,
+                                    }}
+                                    onKeyUp={(e) => {
+                                        if (e.target.value == 0) {
+                                            e.target.select();
+                                        }
+                                    }}
+                                    onClick={(e) => {
+                                        if (e.target.value == 0) {
+                                            e.target.select();
+                                        }
+                                    }}
+                                    onWheel={(e) => e.target.blur()}
+                                />
+                            </Grid>
+                            {/*<Grid xs={4} item>
+                                <FormControlLabel
+                                    value={props.formdata.registrationFee.valueAddedTaxIncluded}
+                                    control={
+                                        <Checkbox
+                                            id="registrationFee.valueAddedTaxIncluded"
+                                            name="registrationFee.valueAddedTaxIncluded"
+                                            value={props.formdata.registrationFee.valueAddedTaxIncluded}
+                                            checked={props.formdata.registrationFee.valueAddedTaxIncluded}
+                                            onChange={() => {
+                                                const name = "registrationFee.valueAddedTaxIncluded";
+                                                const updatePath = name.split(".");
+                                                props.setFormdata({
+                                                    _path: updatePath,
+                                                    _value: !props.formdata.registrationFee.valueAddedTaxIncluded,
+                                                });
+                                            }}
+                                            color="primary"
+                                        />
+                                    }
+                                    label="з ПДВ"
+                                    labelPlacement="end"
+                                />
+                            </Grid>*/}
+                        </Grid>
+                    </Grid>
+                    <Grid xs={6} item>
+                        {
+                            //<TextField
+                            //margin="normal"
+                            //fullWidth
+                            //id="auctionPeriod.startDate"
+                            //name="auctionPeriod.startDate"
+                            //required
+                            //value={props.formdata.auctionPeriod.startDate}
+                            //onChange={props.handleChange}
+                            //label="Дата та час проведення аукціону"
+                            ///>
+                        }
+                        <MuiPickersUtilsProvider utils={DateFnsUtils} locale={ukLocale}>
+                            <DateTimePicker
+                                margin="normal"
+                                label="Дата проведення аукціону"
+                                fullWidth
+                                required
+                                ampm={false}
+                                autoOk={true}
+                                //inputVariant="outlined"
+                                //value={null}
+                                value={selectedDate}
+                                onChange={handleDateChange}
+                                format="yyyy/MM/dd HH:mm"
+                                cancelLabel="Відміна"
+                                error={props.formdataerrs.auctionPeriod.startDate == "" ? false : true}
+                                helperText={props.formdataerrs.auctionPeriod.startDate}
+                            />
+                        </MuiPickersUtilsProvider>
+
+                        <TextField
+                            id="tenderAttempts"
+                            name="tenderAttempts"
+                            margin="normal"
+                            fullWidth
+                            select
+                            label="Лот виставляється"
+                            value={props.formdata.tenderAttempts}
+                            onChange={props.handleChange}
+                        >
+                            <MenuItem value={1}>Вперше</MenuItem>
+                            <MenuItem value={2}>Вдруге</MenuItem>
+                            <MenuItem value={3}>Втретє</MenuItem>
+                            <MenuItem value={4}>Вчетверте</MenuItem>
+                            <MenuItem value={5}>5й раз</MenuItem>
+                            <MenuItem value={6}>6й раз</MenuItem>
+                            <MenuItem value={7}>7й раз</MenuItem>
+                            <MenuItem value={8}>8й раз</MenuItem>
+                            <MenuItem value={9}>9й раз</MenuItem>
+                            <MenuItem value={10}>10й раз</MenuItem>
+                        </TextField>
+                        <TextField
+                            margin="normal"
+                            fullWidth
+                            required
+                            style={{ display: showPreviousAuctionId ? "block" : "none" }}
+                            id="previousAuctionId"
+                            name="previousAuctionId"
+                            value={props.formdata.previousAuctionId}
+                            onChange={props.handleChange}
+                            label="Номер попереднього аукціону"
+                            error={props.formdataerrs.previousAuctionId == "" ? false : true}
+                            helperText={props.formdataerrs.previousAuctionId}
+                        />
+                        <FormControlLabel
+                            value={props.formdata.discount.discount}
+                            style={{ display: showPreviousAuctionId ? "block" : "none" }}
+                            control={
+                                <Checkbox
+                                    id="discount.discount"
+                                    name="discount.discount"
+                                    value={props.formdata.discount.discount}
+                                    checked={props.formdata.discount.discount}
+                                    onChange={() => {
+                                        const name = "discount.discount";
+                                        const updatePath = name.split(".");
+                                        props.setFormdata({
+                                            _path: updatePath,
+                                            _value: !props.formdata.discount.discount,
+                                        });
+                                        setShowDiscont(!showDiscont);
+                                    }}
+                                    color="primary"
+                                />
+                            }
+                            label="додати знижку"
+                            labelPlacement="end"
+                        />
+                        <TextField
+                            margin="normal"
+                            fullWidth
+                            type="number"
+                            style={{ display: showDiscont ? "block" : "none" }}
+                            id="discount.previousAuctionValue.amount"
+                            name="discount.previousAuctionValue.amount"
+                            value={props.formdata.discount.previousAuctionValue.amount}
+                            onChange={props.handleChange}
+                            label="Стартова вартість попереднього аукціону"
+                            error={props.formdataerrs.discount.previousAuctionValue.amount == "" ? false : true}
+                            helperText={
+                                props.formdataerrs.discount.previousAuctionValue.amount == 0
+                                    ? ""
+                                    : props.formdataerrs.discount.previousAuctionValue.amount
+                            }
+                            onKeyUp={(e) => {
+                                if (e.target.value == 0) {
+                                    e.target.select();
+                                }
+                            }}
+                            onClick={(e) => {
+                                if (e.target.value == 0) {
+                                    e.target.select();
+                                }
+                            }}
+                            onWheel={(e) => e.target.blur()}
+                        />
+                        <FormControlLabel
+                            value={props.formdata.discount.previousAuctionValue.valueAddedTaxIncluded}
+                            style={{ display: showDiscont ? "block" : "none" }}
+                            control={
+                                <Checkbox
+                                    id="discount.previousAuctionValue.valueAddedTaxIncluded"
+                                    name="discount.previousAuctionValue.valueAddedTaxIncluded"
+                                    value={props.formdata.discount.previousAuctionValue.valueAddedTaxIncluded}
+                                    checked={props.formdata.discount.previousAuctionValue.valueAddedTaxIncluded}
+                                    onChange={() => {
+                                        const name = "discount.previousAuctionValue.valueAddedTaxIncluded";
+                                        const updatePath = name.split(".");
+                                        props.setFormdata({
+                                            _path: updatePath,
+                                            _value: !props.formdata.discount.previousAuctionValue.valueAddedTaxIncluded,
+                                        });
+                                    }}
+                                    color="primary"
+                                />
+                            }
+                            label="з ПДВ"
+                            labelPlacement="end"
+                        />
+                        <TextField
+                            margin="normal"
+                            fullWidth
+                            type="number"
+                            style={{ display: showDiscont ? "block" : "none" }}
+                            id="discount.discountPercent"
+                            name="discount.discountPercent"
+                            value={props.formdata.discount.discountPercent}
+                            onChange={props.handleChange}
+                            label="Розмір знижки від попереднього аукціону, %"
+                            error={props.formdataerrs.discount.discountPercent == "" ? false : true}
+                            helperText={props.formdataerrs.discount.discountPercent == 0 ? "" : props.formdataerrs.discount.discountPercent}
+                            onKeyUp={(e) => {
+                                if (e.target.value == 0) {
+                                    e.target.select();
+                                }
+                            }}
+                            onClick={(e) => {
+                                if (e.target.value == 0) {
+                                    e.target.select();
+                                }
+                            }}
+                            onWheel={(e) => e.target.blur()}
+                        />
+                    </Grid>
+                </Grid>
+                <TextField
+                    margin="normal"
+                    fullWidth
+                    id="accessDetails.uk_UA"
+                    name="accessDetails.uk_UA"
+                    value={props.formdata.accessDetails.uk_UA}
+                    onChange={props.handleChange}
+                    label="Порядок та можливий час ознайомлення з лотом"
+                    variant="outlined"
+                    rows={2}
+                    multiline
+                    rowsMax={6}
+                />
+            </div>
+            <div className={classes.bottombtn}>
+                <Btn onClick={handleNext} variant="outlined" color="default">
+                    Далі
+                </Btn>
+            </div>
+        </div>
+    );
+}

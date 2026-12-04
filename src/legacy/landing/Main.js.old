@@ -1,0 +1,61 @@
+import React from "react";
+import CssBaseline from "@material-ui/core/CssBaseline";
+import Container from "@material-ui/core/Container";
+import { makeStyles } from "@material-ui/core/styles";
+import { useTheme } from "@material-ui/core/styles";
+import Timeline from "./Timeline.js";
+import Tilemenu from "./Tilemenu.js";
+import Footer from "./Footer.js";
+import Buttons from "./Buttons.js";
+import Typography from "@material-ui/core/Typography";
+import ContactForm from "./ContactForm.js";
+import useMediaQuery from "@material-ui/core/useMediaQuery";
+
+const useStyles = makeStyles((theme) => ({
+    "@global": {
+        body: {
+            backgroundColor: theme.palette.common.white,
+            backgroundImage: "url('/bg.jpg')",
+            backgroundRepeat: "no-repeat",
+            backgroundSize: "cover",
+            backgroundPositionX: "center",
+            backgroundAttachment: "fixed",
+        },
+    },
+    root: {},
+}));
+
+export default function Main(props) {
+    const classes = useStyles();
+    const [dialogopen, setDialogopen] = React.useState(false);
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down("xs"));
+
+    return (
+        <Container component="main" maxWidth="lg">
+            <CssBaseline />
+            <ContactForm setOpenLoader={props.setOpenLoader} dialogopen={dialogopen} setDialogopen={setDialogopen} />
+            <Typography
+                variant="h5"
+                style={{
+                    textAlign: "center",
+                    color: "#005e96",
+                    fontWeight: "100",
+                    textShadow: "1px 1px 1px #ffffff85",
+                    fontSize: "1.4em",
+                }}
+            >
+                Лідер з реалізації державного майна в Prozorro.Sale
+            </Typography>
+            <div style={{ textAlign: "center", marginTop: "1em", marginBottom: "5em" }}>
+                <img width="260px" src="https://polonex.com.ua/img/site/Logo.svg" />
+            </div>
+            <Tilemenu isMobile={isMobile} />
+            <Buttons config={props.config} setDialogopen={setDialogopen} />
+            {
+                //<Timeline />
+            }
+            <Footer isMobile={isMobile} />
+        </Container>
+    );
+}

@@ -1,0 +1,410 @@
+import React from "react";
+import CssBaseline from "@material-ui/core/CssBaseline";
+import Container from "@material-ui/core/Container";
+import { makeStyles } from "@material-ui/core/styles";
+import Grid from "@material-ui/core/Grid";
+//import MyDrawer from "../components/Drawer.js";
+
+import Paper from "@material-ui/core/Paper";
+import Typography from "@material-ui/core/Typography";
+import CircularProgress from "@material-ui/core/CircularProgress";
+import BtnSquare from "../components/BtnSquare.js";
+import CachedIcon from "@material-ui/icons/Cached";
+
+import NumberFormat from "react-number-format";
+
+import TablePagination from "@material-ui/core/TablePagination";
+
+import SearchIcon from "@material-ui/icons/Search";
+import InputBase from "@material-ui/core/InputBase";
+import Divider from "@material-ui/core/Divider";
+import Btn from "../components/Btn.js";
+
+import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
+
+import Menu from "@material-ui/core/Menu";
+import MenuItem from "@material-ui/core/MenuItem";
+
+import DateFnsUtils from "@date-io/date-fns"; // choose your lib
+import { DatePicker, MuiPickersUtilsProvider } from "@material-ui/pickers";
+import ukLocale from "date-fns/locale/uk";
+
+import ClearIcon from "@material-ui/icons/Clear";
+
+const statuslist = {
+    "all": {
+        "uk_UA": "Всі статуси",
+        "en_US": ""
+    },
+    "draft": {
+        "uk_UA": "Чернетка заяви",
+        "en_US": "Draft of bid"
+    },
+    "active": {
+        "uk_UA": "Підтверджена заява",
+        "en_US": "Active bid"
+    },
+    "inactive": {
+        "uk_UA": "Деактивована заява",
+        "en_US": "Inactive bid"
+    },
+};
+
+const useStyles = makeStyles((theme) => ({
+    paginationwrap: {
+        textAlign: "center",
+        padding: "2em",
+    },
+    pagination: {
+        display: "inline-block",
+    },
+    item: {
+        marginBottom: "0.5em",
+        padding: "1em",
+        cursor: "pointer",
+    },
+}));
+
+const BidStatusList = {
+    draft: {
+        uk_UA: "Чернетка заяви",
+        en_US: "Draft of bid",
+    },
+    active: {
+        uk_UA: "Підтверджена заява",
+        en_US: "Active bid",
+    },
+    invalid: {
+        uk_UA: "Заява не валідна",
+        en_US: "Deleted bid",
+    },
+    inactive: {
+        uk_UA: "Деактивована заява",
+        en_US: "Inactive bid",
+    },
+    deleted: {
+        uk_UA: "Видалена заява",
+        en_US: "Deleted bid",
+    },
+};
+
+function DateFormater(props) {
+    var res = "";
+    if (props.period) {
+        var start = new Date(props.period);
+        res += start.toLocaleDateString("uk-UA") + " " + start.toLocaleTimeString("uk-UA");
+    }
+    return <div>{res}</div>;
+}
+
+export default function Bids(props) {
+    const classes = useStyles();
+    const [data, setData] = React.useState({});
+    const [datachange, setDataChange] = React.useState(0);
+
+    const [searchData, setSearchData] = React.useState({});
+    const [loaded, setLoaded] = React.useState(0);
+
+    const [count, setCount] = React.useState(0);
+    const [page, setPage] = React.useState(0);
+    const [perpage, setPerPage] = React.useState(10);
+
+    const [deleteopen, setDeleteOpen] = React.useState(false);
+    const [deleteitem, setDeleteItem] = React.useState(0);
+
+    const [searchstr, setSearchstr] = React.useState("");
+
+    const [status, setStatus] = React.useState("all");
+    const [statusAnchorEl, setStatusAnchorEl] = React.useState(null);
+
+    const [dateFrom, setDateFrom] = React.useState(null);
+    const [dateTo, setDateTo] = React.useState(null);
+
+    const handleClickStatus = (event) => {
+        setStatusAnchorEl(event.currentTarget);
+    };
+
+    const handleCloseStatus = () => {
+        setStatusAnchorEl(null);
+    };
+
+    function encodeQueryData(data) {
+        const ret = [];
+        ret.push("?");
+        for (let d in data) ret.push(encodeURIComponent(d) + "=" + encodeURIComponent(data[d]));
+        return ret.join("&");
+    }
+
+    React.useEffect(() => {
+        var c = searchData;
+        //c["sort"] = sort;
+        c["all"] = searchstr;
+        c["datefrom"] = dateFrom;
+        c["dateto"] = dateTo;
+        c["status"] = status;
+        setSearchData(c);
+
+        fetch("/api/cdb3/bidsall" + encodeQueryData(searchData), {
+            method: "GET",
+            //body: JSON.stringify(a),
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + props.config.PROUSERTOCKEN,
+            },
+            credentials: "same-origin",
+        }).then(
+            function(response) {
+                if (response.status === 200) {
+                    response.json().then(function(res) {
+                        if (res.errors != null) {
+                            console.log(res.errors);
+                        } else {
+                            console.log(res.data);
+                            setData(res.data);
+                            setLoaded(1);
+                            setCount(res.count);
+                        }
+                    });
+                } else {
+                    alert("ERROR: " + response.status + " - " + response.statusText);
+                }
+            },
+            function(error) {
+                alert(error.message); //=> String
+            }
+        );
+    }, [datachange]);
+
+    function handleSearch(e) {
+        var v = e.target.value;
+        setSearchstr(v.trim());
+    }
+
+    return (
+        <Container component="main" maxWidth="xl">
+            <CssBaseline />
+            <Grid direction="row" justify="flex-start" alignItems="center" container spacing={2}>
+                <Grid item>
+                    <Typography component="h1" variant="h5">
+                        Пропозиції учасників
+                    </Typography>
+                </Grid>
+                <Grid item>
+                    <BtnSquare
+                        onClick={() => {
+                            setLoaded(0);
+                            setDataChange(datachange + 1);
+                        }}
+                        size="small"
+                        variant="outlined"
+                        color="primary"
+                        className={classes.btn}
+                    >
+                        <CachedIcon />
+                    </BtnSquare>
+                </Grid>
+            </Grid>
+            <br />
+            <Grid direction="row" justify="flex-start" alignItems="center" container spacing={2}>
+                <Grid item sm={12} md={11}>
+                    <Paper component="div" className={classes.search}>
+                        <Grid direction="row" justify="flex-start" alignItems="center" container spacing={2}>
+                            <Grid item style={{ flexGrow: 1 }}>
+                                <InputBase
+                                    className={classes.input}
+                                    placeholder="Найменування учасника або номер аукціону..."
+                                    inputProps={{
+                                        "aria-label": "search google maps",
+                                    }}
+                                    onChange={handleSearch}
+                                    style={{ width: "100%", padding: "0 1em" }}
+                                    onKeyDown={(e) => {
+                                        if (e.keyCode == 13) {
+                                            setDataChange(datachange + 1);
+                                            return false;
+                                        }
+                                    }}
+                                />
+                                <Divider className={classes.divider} orientation="vertical" />
+                            </Grid>
+                            <Grid item>
+                                <Btn endIcon={<ExpandMoreIcon />} onClick={handleClickStatus}>
+                                    {statuslist[status].uk_UA}
+                                </Btn>
+                                <Menu
+                                    id="status-menu"
+                                    anchorEl={statusAnchorEl}
+                                    keepMounted
+                                    open={Boolean(statusAnchorEl)}
+                                    onClose={handleCloseStatus}
+                                >
+                                    {Object.keys(statuslist).map((index) => {
+                                        return (
+                                            <MenuItem
+                                                key={index}
+                                                onClick={() => {
+                                                    setStatus(index);
+                                                    setStatusAnchorEl(null);
+                                                    setDataChange(datachange + 1);
+                                                }}
+                                            >
+                                                {statuslist[index].uk_UA}
+                                            </MenuItem>
+                                        );
+                                    })}
+                                </Menu>
+                            </Grid>
+                        </Grid>
+                    </Paper>
+                </Grid>
+                <Grid item sm={12} md={1}>
+                    <Btn onClick={() => {
+                        setDataChange(datachange + 1);
+                    }} type="submit" variant="contained" fullWidth color="primary" className={classes.submit}>
+                        Пошук
+                    </Btn>
+                </Grid>
+            </Grid>
+            <div>
+                <Grid direction="row" justify="flex-start" alignItems="center" container spacing={2}>
+                    <Grid item>
+                        <MuiPickersUtilsProvider style={{ margin: 0 }} utils={DateFnsUtils} locale={ukLocale}>
+                            <DatePicker
+                                margin="normal"
+                                label="Дата подачі від"
+                                fullWidth
+                                ampm={false}
+                                autoOk={true}
+                                //inputVariant="outlined"
+                                //value={null}
+                                value={dateFrom}
+                                onChange={(date) => {
+                                    setDateFrom(date.toISOString());
+                                }}
+                                format="yyyy/MM/dd HH:mm"
+                                cancelLabel="Відміна"
+                                onKeyDown={(e) => {
+                                    if (e.keyCode == 13) {
+                                        setDataChange(datachange + 1);
+                                    }
+                                }}
+                                InputProps={{
+                                    endAdornment: (
+                                        <ClearIcon
+                                            onClick={(e) => {
+                                                setDateFrom(null);
+                                            }}
+                                            style={{ cursor: "pointer" }}
+                                        />
+                                    ),
+                                }}
+                            />
+                        </MuiPickersUtilsProvider>
+                    </Grid>
+                    <Grid item>
+                        <MuiPickersUtilsProvider style={{ margin: 0 }} utils={DateFnsUtils} locale={ukLocale}>
+                            <DatePicker
+                                margin="normal"
+                                label="Дата подачі до"
+                                fullWidth
+                                ampm={false}
+                                autoOk={true}
+                                //inputVariant="outlined"
+                                //value={null}
+                                value={dateTo}
+                                onChange={(date) => {
+                                    setDateTo(date.toISOString());
+                                }}
+                                format="yyyy/MM/dd HH:mm"
+                                cancelLabel="Відміна"
+                                onKeyDown={(e) => {
+                                    if (e.keyCode == 13) {
+                                        setDataChange(datachange + 1);
+                                    }
+                                }}
+                                InputProps={{
+                                    endAdornment: (
+                                        <ClearIcon
+                                            onClick={(e) => {
+                                                setDateTo(null);
+                                            }}
+                                            style={{ cursor: "pointer" }}
+                                        />
+                                    ),
+                                }}
+                            />
+                        </MuiPickersUtilsProvider>
+                    </Grid>
+                </Grid>
+            </div>
+            <br />
+            {/*<AlertDialogSlide
+                open={deleteopen}
+                handleAbort={handleDeleteAbort}
+                handleConfirm={handleDelete}
+                msg="Підтвердіть будь ласка видалення чернетки"
+            />*/}
+
+            {loaded == 0 ? (
+                <CircularProgress color="inherit" size={20} />
+            ) : data != null ? (
+                Object.keys(data).map((index) => {
+                    return (
+                        <Paper
+                            onClick={() => {
+                                window.open("/site/cdb3/" + data[index].Parent);
+                            }}
+                            key={index}
+                            className={classes.item}
+                        >
+                            <Grid direction="row" justify="flex-start" alignItems="center" container spacing={2}>
+                                <Grid md={4} xs={12} item>{data[index].Buser}</Grid>
+                                <Grid md={2} xs={12} item>{data[index].Bauction}</Grid>
+                                <Grid md={2} xs={12} item>
+                                    {data[index].Bvalue != "" ? (
+                                        <NumberFormat
+                                            value={data[index].Bvalue}
+                                            displayType={"text"}
+                                            thousandSeparator={" "}
+                                        //prefix={"$"}
+                                        />
+                                    ) : (
+                                        ""
+                                    )}
+                                </Grid>
+                                <Grid md={2} xs={12} item><DateFormater period={data[index].Bdate} /></Grid>
+                                <Grid md={2} xs={12} item>{BidStatusList[data[index].Bstatus].uk_UA}</Grid>
+                            </Grid>
+                        </Paper>
+                    );
+                })
+            ) : (
+                "Пропозицій не знайдено."
+            )}
+            <div className={classes.paginationwrap}>
+                <TablePagination
+                    className={classes.pagination}
+                    component="nav"
+                    rowsPerPageOptions={[10, 25, 50]}
+                    page={page}
+                    rowsPerPage={perpage}
+                    count={count}
+                    onChangePage={(e, p) => {
+                        var c = searchData;
+                        c["offset"] = p * perpage;
+                        setSearchData(c);
+                        setDataChange(datachange + 1);
+                        setPage(p);
+                    }}
+                    onChangeRowsPerPage={(e) => {
+                        setPerPage(e.target.value);
+                        var c = searchData;
+                        c["limit"] = e.target.value;
+                        setSearchData(c);
+                        setDataChange(datachange + 1);
+                    }}
+                />
+            </div>
+        </Container>
+    );
+}

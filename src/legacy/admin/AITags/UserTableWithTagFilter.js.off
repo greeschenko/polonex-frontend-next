@@ -1,0 +1,132 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import {
+    Chip,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableRow,
+    Box,
+    TextField,
+    CircularProgress,
+    Typography
+} from '@material-ui/core';
+import Autocomplete from '@material-ui/lab/Autocomplete';
+
+const UserTableWithTagFilter = () => {
+    const [users, setUsers] = useState([]);
+    const [allTags, setAllTags] = useState([]);
+    const [selectedTags, setSelectedTags] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const [usersRes, tagsRes] = await Promise.all([
+                    fetch('/api/cdb3/aitags/all'),
+                    fetch('/api/cdb3/tags/all'),
+                ]);
+
+                if (!usersRes.ok || !tagsRes.ok) {
+                    throw new Error('Помилка при завантаженні даних');
+                }
+
+                const usersJson = await usersRes.json();
+                const tagsJson = await tagsRes.json();
+
+                if (usersJson.errors) throw new Error('Помилка у відповіді users');
+                if (tagsJson.errors) throw new Error('Помилка у відповіді tags');
+
+                setUsers(usersJson.data);
+                setAllTags(tagsJson.data);
+            } catch (err) {
+                console.error(err);
+                setError('Не вдалося завантажити дані');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, []);
+
+    const filteredUsers = useMemo(() => {
+        if (selectedTags.length === 0) return users;
+
+        return users.filter((user) => {
+            const userTags = user.tags.split(',').map((tag) => tag.trim());
+            return selectedTags.every((tag) => userTags.includes(tag));
+        });
+    }, [users, selectedTags]);
+
+    if (loading) {
+        return (
+            <Box display="flex" justifyContent="center" mt={4}>
+                <CircularProgress />
+            </Box>
+        );
+    }
+
+    if (error) {
+        return (
+            <Box display="flex" justifyContent="center" mt={4}>
+                <Typography color="error">{error}</Typography>
+            </Box>
+        );
+    }
+
+    return (
+        <Box p={2}>
+            <Autocomplete
+                multiple
+                options={allTags}
+                value={selectedTags}
+                onChange={(event, newValue) => setSelectedTags(newValue)}
+                renderTags={(value, getTagProps) =>
+                    value.map((option, index) => (
+                        <Chip
+                            label={option}
+                            {...getTagProps({ index })}
+                            key={option}
+                            style={{ margin: 2 }}
+                        />
+                    ))
+                }
+                renderInput={(params) => (
+                    <TextField {...params} variant="outlined" label="Фільтрувати за тегами" />
+                )}
+                style={{ marginBottom: 16 }}
+            />
+
+            <Table>
+                <TableHead>
+                    <TableRow>
+                        <TableCell>ID</TableCell>
+                        <TableCell>Email</TableCell>
+                        <TableCell>Tags</TableCell>
+                    </TableRow>
+                </TableHead>
+                <TableBody>
+                    {filteredUsers.map((user) => (
+                        <TableRow key={user.ID}>
+                            <TableCell>{user.ID}</TableCell>
+                            <TableCell>{user.email}</TableCell>
+                            <TableCell>
+                                {user.tags.split(',').map((tag) => (
+                                    <Chip
+                                        key={tag.trim()}
+                                        label={tag.trim()}
+                                        style={{ margin: 2 }}
+                                    />
+                                ))}
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </Box>
+    );
+};
+
+export default UserTableWithTagFilter;

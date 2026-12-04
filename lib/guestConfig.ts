@@ -1,0 +1,16 @@
+export const guestConfig = {
+  PROISTEST: false,
+  PRODOCURL: "https://procedure.prozorro.sale",
+  PROAUCTURL: "https://auction.prozorro.sale",
+  PROUSERID: "",
+  PROUSEREMAIL: "",
+  PROUSERROLE: "guest",
+  PROUSERTOCKEN: "",
+  PROUSERINFO: "",
+  PROUSERCRYPTINFO: "",
+  PROUSERREGISTERPERMISIONS: "",
+  PROUSERPERMISIONS: "",
+  PROUSERWORKGROUP: "",
+  PROUSERISAGENT: "",
+  PROUSEROTHERINFO: "",
+};

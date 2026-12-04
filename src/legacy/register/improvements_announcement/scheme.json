@@ -1,0 +1,2397 @@
+{
+    "type": "object",
+    "title": "improvements_announcement.ImprovementsAnnouncement",
+    "properties": {
+        "_id": {
+            "type": "string",
+            "readOnly": true,
+            "x-default": "object_id",
+            "x-serialize_when_none": false,
+            "x-format": "object-id",
+            "x-legalNameUa": "Внутрішній ідентифікатор",
+            "x-legalNameEn": "ID"
+        },
+        "owner": {
+            "type": "string",
+            "readOnly": true,
+            "x-legalNameUa": "Ідентифікатор майданчика",
+            "x-legalNameEn": "Owner ID"
+        },
+        "ownerToken": {
+            "description": "Токен майданчика, через який створено об'єкт ",
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true,
+            "x-default": "hex"
+        },
+        "objectId": {
+            "type": "string",
+            "readOnly": true,
+            "example": "JIS001-UA-20200220-12345",
+            "x-legalNameUa": "Ідентифікатор",
+            "x-legalNameEn": "Object ID"
+        },
+        "previousObjectId": {
+            "description": "Автоматично підтягується з останнього Інформаційного повідомлення з однаковим asset. Може бути будь-яким типом announcement пов'язаним із об'єктом реєстра asset (JAS, JCS, JIS). ",
+            "type": "string",
+            "minLength": 1,
+            "example": "JAS000-UA-YYYYMMDD-00000",
+            "readOnly": true,
+            "x-legalNameUa": "Ідентифікатор попереднього Інформаційного повідомлення",
+            "x-legalNameEn": "Previous Announcement Id"
+        },
+        "title": {
+            "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+            "type": "object",
+            "title": "base.MultiLang",
+            "description": "Автоматично заповнюється з related asset.title, але може редагуватися. ",
+            "properties": {
+                "uk_UA": {
+                    "x-legalNameUa": "Назва українською",
+                    "x-legalNameEn": "Ukrainian name",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "en_US": {
+                    "x-legalNameUa": "Назва англійською",
+                    "x-legalNameEn": "English name",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "uk_UA"
+            ],
+            "x-legalNameUa": "Найменування",
+            "x-legalNameEn": "Announcement title"
+        },
+        "description": {
+            "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+            "type": "object",
+            "title": "base.MultiLang",
+            "description": "Автоматично заповнюється з related asset.description, але може редагуватися ",
+            "properties": {
+                "uk_UA": {
+                    "x-legalNameUa": "Назва українською",
+                    "x-legalNameEn": "Ukrainian name",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "en_US": {
+                    "x-legalNameUa": "Назва англійською",
+                    "x-legalNameEn": "English name",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "uk_UA"
+            ],
+            "x-legalNameUa": "Опис",
+            "x-legalNameEn": "Announcement description"
+        },
+        "_specs": {
+            "type": "object",
+            "description": "опис спеціфікацих за яких створюються похідні сутності",
+            "x-format": "multidict",
+            "readOnly": true
+        },
+        "activeScenario": {
+            "type": "string",
+            "readOnly": true
+        },
+        "pipelineMethod": {
+            "type": "string",
+            "enum": [
+                "improvements_announcement",
+                "improvements_announcement-fast",
+                "improvements_announcement-manual",
+                "improvements_announcement-ultrafast",
+                "improvements_announcement-fast-prod",
+                "improvements_announcement-fast-prod-fast-first"
+            ]
+        },
+        "status": {
+            "type": "string",
+            "readOnly": true,
+            "enum": [
+                "pending",
+                "active_auction",
+                "active_contracting",
+                "sold",
+                "dissolved",
+                "deleted"
+            ],
+            "x-legalNameUa": "Статус інформаційного повідомлення",
+            "x-legalNameEn": "Announcement status"
+        },
+        "datePublished": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "x-default": "now",
+            "x-legalNameUa": "Дата публікації",
+            "x-legalNameEn": "Published date"
+        },
+        "dateModified": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "x-legalNameUa": "Дата останнього редагування",
+            "x-legalNameEn": "Date modified"
+        },
+        "platformLegalDetails": {
+            "type": "string",
+            "readOnly": true,
+            "x-legalNameUa": "Перелік та реквізити авторизованих електронних майданчиків",
+            "x-legalNameEn": "Platform legal details",
+            "default": "https://prozorro.sale/info/elektronni-majdanchiki-ets-prozorroprodazhi-cbd2"
+        },
+        "documents": {
+            "type": "array",
+            "x-format": "list-object",
+            "default": [],
+            "items": {
+                "x-baseClass": "prozorro_sale.jobber.models.core.documents.Document",
+                "type": "object",
+                "title": "improvements_announcement.ImprovementsAnnouncementDocument",
+                "description": "Document model <br> Містить дані щодо структури документу ",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "x-default": "hex",
+                        "x-legalNameUa": "Ідентифікатор документу",
+                        "x-legalNameEn": "Document ID",
+                        "readOnly": true
+                    },
+                    "title": {
+                        "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                        "type": "object",
+                        "title": "base.MultiLang",
+                        "description": " Multi language string model ",
+                        "properties": {
+                            "uk_UA": {
+                                "x-legalNameUa": "Назва українською",
+                                "x-legalNameEn": "Ukrainian name",
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "en_US": {
+                                "x-legalNameUa": "Назва англійською",
+                                "x-legalNameEn": "English name",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "uk_UA"
+                        ],
+                        "x-legalNameUa": "Назва документу",
+                        "x-legalNameEn": "Document title"
+                    },
+                    "description": {
+                        "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                        "type": "object",
+                        "title": "base.MultiLang",
+                        "description": " Multi language string model ",
+                        "properties": {
+                            "uk_UA": {
+                                "x-legalNameUa": "Назва українською",
+                                "x-legalNameEn": "Ukrainian name",
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "en_US": {
+                                "x-legalNameUa": "Назва англійською",
+                                "x-legalNameEn": "English name",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "uk_UA"
+                        ],
+                        "x-legalNameUa": "Опис документу",
+                        "x-legalNameEn": "Document description"
+                    },
+                    "url": {
+                        "type": "string",
+                        "x-format": "ds-url",
+                        "x-legalNameUa": "Посилання на документ",
+                        "x-legalNameEn": "Document link",
+                        "readOnly": true,
+                        "example": "http://string.com"
+                    },
+                    "relatedDocument": {
+                        "description": "Ідентифікатор, що відображається тільки в документі digitalSignature та використовується <br> для відображення зв'язку між цифровим підписом та документом ",
+                        "type": "string",
+                        "example": "5e300ec4080b60d45dc28bb8",
+                        "x-legalNameUa": "Пов'язаний документ",
+                        "x-legalNameEn": "Related document"
+                    },
+                    "documentOf": {
+                        "type": "string",
+                        "default": "improvements_announcement",
+                        "enum": [
+                            "improvements_announcement"
+                        ],
+                        "x-legalNameUa": "Об'єкт документу",
+                        "x-legalNameEn": "Document object"
+                    },
+                    "documentType": {
+                        "type": "string",
+                        "enum": [
+                            "notice",
+                            "evaluationCriteria",
+                            "contractProforma",
+                            "clarifications",
+                            "constructionExpertise",
+                            "digitalSignature"
+                        ],
+                        "x-legalNameUa": "Тип документу",
+                        "x-legalNameEn": "Document type"
+                    },
+                    "datePublished": {
+                        "type": "string",
+                        "format": "date-time",
+                        "x-default": "now",
+                        "x-legalNameUa": "Дата публікації документу",
+                        "x-legalNameEn": "Document publishing date",
+                        "readOnly": true
+                    },
+                    "dateModified": {
+                        "type": "string",
+                        "format": "date-time",
+                        "x-default": "now",
+                        "x-legalNameUa": "Остання дата редагування документу",
+                        "x-legalNameEn": "Document modified date",
+                        "readOnly": true
+                    },
+                    "index": {
+                        "description": "Чим менше значення поля, тим вище документ буде при відображенні на майданчиках. <br> Основним документом вважається документ з мінімальним значенням індексу. <br> Якщо параметр не зазначений, документи будуть виводитись останніми у переліку. <br> Якщо кілька документів мають однакове значення параметру, порядок сортування буде залежати від dateModified, <br> Пріоритет у документів доданих раніше. ",
+                        "type": "integer",
+                        "format": "int64",
+                        "x-legalNameUa": "Параметр сортування ілюстрацій",
+                        "x-legalNameEn": "Document index"
+                    },
+                    "format": {
+                        "type": "string",
+                        "x-legalNameUa": "Формат документу",
+                        "x-legalNameEn": "Document format",
+                        "readOnly": true
+                    },
+                    "language": {
+                        "type": "string",
+                        "x-legalNameUa": "Мова документу",
+                        "x-legalNameEn": "Document language"
+                    },
+                    "hash": {
+                        "type": "string",
+                        "x-legalNameUa": "Хеш документу",
+                        "x-legalNameEn": "Document hash"
+                    },
+                    "token": {
+                        "type": "string"
+                    },
+                    "_ds_id": {
+                        "description": "Ідентифікатор документа в document service",
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "_ds_scope": {
+                        "description": "Тип документа за доступом [public/private]",
+                        "type": "string",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "title",
+                    "documentOf"
+                ]
+            },
+            "x-legalNameUa": "Документи Інформаційного Повідомлення",
+            "x-legalNameEn": "Announcement Documents"
+        },
+        "initialProps": {
+            "type": "object",
+            "title": "improvements_announcement.InitialProperties",
+            "x-legalNameUa": "Параметри для опису умов продажу",
+            "x-legalNameEn": "Describes extra properties used to build produced object",
+            "properties": {
+                "value": {
+                    "x-baseClass": "prozorro_sale.jobber.models.core.base.ValueUAHWithTax",
+                    "type": "object",
+                    "title": "base.ValueUAHWithTax",
+                    "description": "ValueUAHWithTax model <br> Містить дані щодо вартості. Валюта - гривня, ПДВ - включено. Може використовуватися для стартової ціни лота, кроку аукціону і т.д. ",
+                    "properties": {
+                        "currency": {
+                            "type": "string",
+                            "default": "UAH",
+                            "enum": [
+                                "UAH"
+                            ],
+                            "x-legalNameUa": "Валюта",
+                            "x-legalNameEn": "Currency"
+                        },
+                        "amount": {
+                            "type": "number",
+                            "format": "float",
+                            "x-format": "decimal-float",
+                            "example": 10.0,
+                            "minimum": 0,
+                            "x-legalNameUa": "Сума",
+                            "x-legalNameEn": "Amount"
+                        },
+                        "valueAddedTaxIncluded": {
+                            "type": "boolean",
+                            "default": false,
+                            "x-legalNameUa": "Податок",
+                            "x-legalNameEn": "Tax"
+                        }
+                    },
+                    "required": [
+                        "currency",
+                        "amount"
+                    ],
+                    "x-legalNameUa": "Стартова ціна",
+                    "x-legalNameEn": "Start price"
+                },
+                "guarantee": {
+                    "x-baseClass": "prozorro_sale.jobber.models.core.base.ValueUAH",
+                    "type": "object",
+                    "title": "base.ValueUAH",
+                    "description": "ValueUAH model Містить дані щодо вартості. Валюта - гривня. ",
+                    "properties": {
+                        "currency": {
+                            "type": "string",
+                            "default": "UAH",
+                            "enum": [
+                                "UAH"
+                            ],
+                            "x-legalNameUa": "Валюта",
+                            "x-legalNameEn": "Currency"
+                        },
+                        "amount": {
+                            "type": "number",
+                            "format": "float",
+                            "x-format": "decimal-float",
+                            "example": 10.0,
+                            "minimum": 0,
+                            "x-legalNameUa": "Сума",
+                            "x-legalNameEn": "Amount"
+                        }
+                    },
+                    "required": [
+                        "currency",
+                        "amount"
+                    ],
+                    "x-legalNameUa": "Гарантійний внесок",
+                    "x-legalNameEn": "Guarantee"
+                },
+                "currentTenantGuaranteeFee": {
+                    "x-baseClass": "prozorro_sale.jobber.models.core.base.ValueUAH",
+                    "type": "object",
+                    "title": "base.ValueUAH",
+                    "description": "За замовченням заповнюється з гарантійного внеску, але може редагуватися ",
+                    "properties": {
+                        "currency": {
+                            "type": "string",
+                            "default": "UAH",
+                            "enum": [
+                                "UAH"
+                            ],
+                            "x-legalNameUa": "Валюта",
+                            "x-legalNameEn": "Currency"
+                        },
+                        "amount": {
+                            "type": "number",
+                            "format": "float",
+                            "x-format": "decimal-float",
+                            "example": 10.0,
+                            "minimum": 0,
+                            "x-legalNameUa": "Сума",
+                            "x-legalNameEn": "Amount"
+                        }
+                    },
+                    "required": [
+                        "currency",
+                        "amount"
+                    ],
+                    "x-legalNameUa": "Гарантійний внесок чинного орендаря",
+                    "x-legalNameEn": "Guarantee fee for current tenant"
+                },
+                "currentTenants": {
+                    "type": "array",
+                    "x-format": "list-object",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                        "x-baseClass": "prozorro_sale.jobber.packages.improvements_announcement.models.CurrentTenant",
+                        "type": "object",
+                        "title": "improvements_announcement.CurrentTenant",
+                        "description": "Інформація про чинного орендаря. ",
+                        "properties": {
+                            "name": {
+                                "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                "type": "object",
+                                "title": "base.MultiLang",
+                                "description": "автогенерується з поля identifier.legalName ",
+                                "properties": {
+                                    "uk_UA": {
+                                        "x-legalNameUa": "Назва українською",
+                                        "x-legalNameEn": "Ukrainian name",
+                                        "type": "string",
+                                        "minLength": 1
+                                    },
+                                    "en_US": {
+                                        "x-legalNameUa": "Назва англійською",
+                                        "x-legalNameEn": "English name",
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "uk_UA"
+                                ],
+                                "x-legalNameUa": "Повна юридична назва організації або ПІБ",
+                                "x-legalNameEn": "Legal name or Full Name",
+                                "readOnly": true
+                            },
+                            "identifier": {
+                                "x-baseClass": "prozorro_sale.jobber.models.core.base.Identifier",
+                                "type": "object",
+                                "title": "base.Identifier",
+                                "description": "Identifier model Містить дані щодо ідентифікації учасника ",
+                                "properties": {
+                                    "scheme": {
+                                        "description": "Обирається одне значення зі словників: <br> https://procedure-sandbox.prozorro.sale/api/classifiers/identifiers <br> https://procedure-sandbox.prozorro.sale/api/classifiers/ua_identifiers ",
+                                        "type": "string",
+                                        "x-dictionaries": [
+                                            "identifiers",
+                                            "ua_identifiers"
+                                        ],
+                                        "x-legalNameUa": "Ідентифікатори організації",
+                                        "x-legalNameEn": "ID type"
+                                    },
+                                    "legalName": {
+                                        "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                        "type": "object",
+                                        "title": "base.MultiLang",
+                                        "description": " Multi language string model ",
+                                        "properties": {
+                                            "uk_UA": {
+                                                "x-legalNameUa": "Назва українською",
+                                                "x-legalNameEn": "Ukrainian name",
+                                                "type": "string",
+                                                "minLength": 1
+                                            },
+                                            "en_US": {
+                                                "x-legalNameUa": "Назва англійською",
+                                                "x-legalNameEn": "English name",
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "uk_UA"
+                                        ],
+                                        "x-legalNameUa": "Повна юридична назва організації",
+                                        "x-legalNameEn": "Legal name"
+                                    },
+                                    "id": {
+                                        "type": "string",
+                                        "x-legalNameUa": "Код ЄДРПОУ або ІПН або паспорт",
+                                        "x-legalNameEn": "ID"
+                                    }
+                                },
+                                "required": [
+                                    "scheme",
+                                    "legalName",
+                                    "id"
+                                ],
+                                "x-legalNameUa": "Ідентифікатори організації або особи",
+                                "x-legalNameEn": "Identifier"
+                            },
+                            "address": {
+                                "x-format": "polymodel",
+                                "x-claim-func": "prozorro_sale.jobber.models.utils.address_claim_func",
+                                "anyOf": {
+                                    "base.Address": {
+                                        "x-baseClass": "prozorro_sale.jobber.models.core.address.Address",
+                                        "type": "object",
+                                        "title": "base.Address",
+                                        "description": "Address model <br> Може містити дані щодо місцезнаходження організатора, учасника та лота. ",
+                                        "properties": {
+                                            "addressID": {
+                                                "type": "object",
+                                                "title": "base.AddressIdentifier",
+                                                "description": "AddressIdentifier model",
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.address.AddressIdentifier",
+                                                "properties": {
+                                                    "scheme": {
+                                                        "description": "обирається зі словника https://procedure-sandbox.prozorro.sale/api/classifiers/koatuu",
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "koatuu"
+                                                        ],
+                                                        "x-legalNameUa": "Класифікатор об’єктів адміністративно-територіального устрою України",
+                                                        "x-legalNameEn": "Type of objects of administrative-territorial organization of Ukraine"
+                                                    },
+                                                    "name": {
+                                                        "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                                        "type": "object",
+                                                        "title": "base.MultiLang",
+                                                        "description": " Multi language string model ",
+                                                        "properties": {
+                                                            "uk_UA": {
+                                                                "x-legalNameUa": "Назва українською",
+                                                                "x-legalNameEn": "Ukrainian name",
+                                                                "type": "string",
+                                                                "minLength": 1
+                                                            },
+                                                            "en_US": {
+                                                                "x-legalNameUa": "Назва англійською",
+                                                                "x-legalNameEn": "English name",
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uk_UA"
+                                                        ],
+                                                        "readOnly": true,
+                                                        "x-legalNameUa": "Назва адміністративно-територіальних об’єктів України",
+                                                        "x-legalNameEn": "Name of objects of administrative-territorial organization of Ukraine"
+                                                    },
+                                                    "id": {
+                                                        "type": "string",
+                                                        "x-dictionaries": [
+                                                            "koatuu"
+                                                        ],
+                                                        "x-legalNameUa": "Код адміністративно-територіальних об’єктів України",
+                                                        "x-legalNameEn": "ID of objects of administrative-territorial organization of Ukraine"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "scheme",
+                                                    "id"
+                                                ],
+                                                "deprecated": true,
+                                                "x-legalNameUa": "Код об’єктів адміністративно-територіального устрою України",
+                                                "x-legalNameEn": "ID of objects of administrative-territorial organization of Ukraine"
+                                            },
+                                            "countryName": {
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                                "type": "object",
+                                                "title": "base.MultiLang",
+                                                "description": " Multi language string model ",
+                                                "properties": {
+                                                    "uk_UA": {
+                                                        "x-legalNameUa": "Назва українською",
+                                                        "x-legalNameEn": "Ukrainian name",
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "en_US": {
+                                                        "x-legalNameUa": "Назва англійською",
+                                                        "x-legalNameEn": "English name",
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "uk_UA"
+                                                ],
+                                                "x-legalNameUa": "Країна",
+                                                "x-legalNameEn": "Country"
+                                            },
+                                            "region": {
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                                "type": "object",
+                                                "title": "base.MultiLang",
+                                                "description": " Multi language string model ",
+                                                "properties": {
+                                                    "uk_UA": {
+                                                        "x-legalNameUa": "Назва українською",
+                                                        "x-legalNameEn": "Ukrainian name",
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "en_US": {
+                                                        "x-legalNameUa": "Назва англійською",
+                                                        "x-legalNameEn": "English name",
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "uk_UA"
+                                                ],
+                                                "x-legalNameUa": "Область",
+                                                "x-legalNameEn": "Region"
+                                            },
+                                            "locality": {
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                                "type": "object",
+                                                "title": "base.MultiLang",
+                                                "description": " Multi language string model ",
+                                                "properties": {
+                                                    "uk_UA": {
+                                                        "x-legalNameUa": "Назва українською",
+                                                        "x-legalNameEn": "Ukrainian name",
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "en_US": {
+                                                        "x-legalNameUa": "Назва англійською",
+                                                        "x-legalNameEn": "English name",
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "uk_UA"
+                                                ],
+                                                "x-legalNameUa": "Населений пункт",
+                                                "x-legalNameEn": "City"
+                                            },
+                                            "streetAddress": {
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                                "type": "object",
+                                                "title": "base.MultiLang",
+                                                "description": " Multi language string model ",
+                                                "properties": {
+                                                    "uk_UA": {
+                                                        "x-legalNameUa": "Назва українською",
+                                                        "x-legalNameEn": "Ukrainian name",
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "en_US": {
+                                                        "x-legalNameUa": "Назва англійською",
+                                                        "x-legalNameEn": "English name",
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "uk_UA"
+                                                ],
+                                                "x-legalNameUa": "Адреса",
+                                                "x-legalNameEn": "Address"
+                                            },
+                                            "postalCode": {
+                                                "type": "string",
+                                                "x-legalNameUa": "Поштовий індекс",
+                                                "x-legalNameEn": "ZIP code"
+                                            }
+                                        },
+                                        "required": [
+                                            "streetAddress",
+                                            "locality",
+                                            "region",
+                                            "countryName"
+                                        ]
+                                    },
+                                    "base.AddressUa": {
+                                        "x-baseClass": "prozorro_sale.jobber.models.core.address.AddressUa",
+                                        "type": "object",
+                                        "title": "base.AddressUa",
+                                        "description": "Address model <br> Може містити дані щодо місцезнаходження організатора, учасника та лота. ",
+                                        "properties": {
+                                            "addressID": {
+                                                "type": "object",
+                                                "title": "base.AddressIdentifier",
+                                                "description": "AddressIdentifier model",
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.address.AddressIdentifier",
+                                                "properties": {
+                                                    "scheme": {
+                                                        "description": "обирається зі словника https://procedure-sandbox.prozorro.sale/api/classifiers/koatuu",
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "koatuu"
+                                                        ],
+                                                        "x-legalNameUa": "Класифікатор об’єктів адміністративно-територіального устрою України",
+                                                        "x-legalNameEn": "Type of objects of administrative-territorial organization of Ukraine"
+                                                    },
+                                                    "name": {
+                                                        "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                                        "type": "object",
+                                                        "title": "base.MultiLang",
+                                                        "description": " Multi language string model ",
+                                                        "properties": {
+                                                            "uk_UA": {
+                                                                "x-legalNameUa": "Назва українською",
+                                                                "x-legalNameEn": "Ukrainian name",
+                                                                "type": "string",
+                                                                "minLength": 1
+                                                            },
+                                                            "en_US": {
+                                                                "x-legalNameUa": "Назва англійською",
+                                                                "x-legalNameEn": "English name",
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uk_UA"
+                                                        ],
+                                                        "readOnly": true,
+                                                        "x-legalNameUa": "Назва адміністративно-територіальних об’єктів України",
+                                                        "x-legalNameEn": "Name of objects of administrative-territorial organization of Ukraine"
+                                                    },
+                                                    "id": {
+                                                        "type": "string",
+                                                        "x-dictionaries": [
+                                                            "koatuu"
+                                                        ],
+                                                        "x-legalNameUa": "Код адміністративно-територіальних об’єктів України",
+                                                        "x-legalNameEn": "ID of objects of administrative-territorial organization of Ukraine"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "scheme",
+                                                    "id"
+                                                ],
+                                                "deprecated": true,
+                                                "x-legalNameUa": "Код об’єктів адміністративно-територіального устрою України",
+                                                "x-legalNameEn": "ID of objects of administrative-territorial organization of Ukraine"
+                                            },
+                                            "countryName": {
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                                "type": "object",
+                                                "title": "base.MultiLang",
+                                                "description": " Multi language string model ",
+                                                "properties": {
+                                                    "uk_UA": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "Україна"
+                                                        ]
+                                                    },
+                                                    "en_US": {
+                                                        "x-legalNameUa": "Назва англійською",
+                                                        "x-legalNameEn": "English name",
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "uk_UA"
+                                                ]
+                                            },
+                                            "region": {
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                                "type": "object",
+                                                "title": "base.MultiLang",
+                                                "description": " Multi language string model ",
+                                                "properties": {
+                                                    "uk_UA": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "Автономна Республіка Крим",
+                                                            "Вінницька область",
+                                                            "Волинська область",
+                                                            "Дніпропетровська область",
+                                                            "Донецька область",
+                                                            "Житомирська область",
+                                                            "Закарпатська область",
+                                                            "Запорізька область",
+                                                            "Івано-Франківська область",
+                                                            "Київська область",
+                                                            "Київ",
+                                                            "Кіровоградська область",
+                                                            "Луганська область",
+                                                            "Львівська область",
+                                                            "Миколаївська область",
+                                                            "Одеська область",
+                                                            "Полтавська область",
+                                                            "Рівненська область",
+                                                            "Севастополь",
+                                                            "Сумська область",
+                                                            "Тернопільська область",
+                                                            "Харківська область",
+                                                            "Херсонська область",
+                                                            "Хмельницька область",
+                                                            "Черкаська область",
+                                                            "Чернівецька область",
+                                                            "Чернігівська область"
+                                                        ]
+                                                    },
+                                                    "en_US": {
+                                                        "x-legalNameUa": "Назва англійською",
+                                                        "x-legalNameEn": "English name",
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "uk_UA"
+                                                ],
+                                                "x-legalNameUa": "Область",
+                                                "x-legalNameEn": "Region"
+                                            },
+                                            "locality": {
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                                "type": "object",
+                                                "title": "base.MultiLang",
+                                                "description": " Multi language string model ",
+                                                "properties": {
+                                                    "uk_UA": {
+                                                        "x-legalNameUa": "Назва українською",
+                                                        "x-legalNameEn": "Ukrainian name",
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "en_US": {
+                                                        "x-legalNameUa": "Назва англійською",
+                                                        "x-legalNameEn": "English name",
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "uk_UA"
+                                                ],
+                                                "x-legalNameUa": "Населений пункт",
+                                                "x-legalNameEn": "City"
+                                            },
+                                            "streetAddress": {
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                                "type": "object",
+                                                "title": "base.MultiLang",
+                                                "description": " Multi language string model ",
+                                                "properties": {
+                                                    "uk_UA": {
+                                                        "x-legalNameUa": "Назва українською",
+                                                        "x-legalNameEn": "Ukrainian name",
+                                                        "type": "string",
+                                                        "minLength": 1
+                                                    },
+                                                    "en_US": {
+                                                        "x-legalNameUa": "Назва англійською",
+                                                        "x-legalNameEn": "English name",
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "uk_UA"
+                                                ],
+                                                "x-legalNameUa": "Адреса",
+                                                "x-legalNameEn": "Address"
+                                            },
+                                            "postalCode": {
+                                                "type": "string",
+                                                "pattern": "^[0-9]{5}$",
+                                                "x-legalNameUa": "Поштовий індекс",
+                                                "x-legalNameEn": "ZIP code"
+                                            }
+                                        },
+                                        "required": [
+                                            "streetAddress",
+                                            "locality",
+                                            "region",
+                                            "countryName"
+                                        ]
+                                    }
+                                },
+                                "x-legalNameUa": "Адреса",
+                                "x-legalNameEn": "Address"
+                            },
+                            "representativeInfo": {
+                                "description": "Інформація про документ або дані, що підтверджують повноваження представника юридичної особи (наприклад довіреність)",
+                                "type": "string",
+                                "example": "Довіреність № 123 від 22.02.2012, дійсна до 30.03.2012/Наказ № 142 від 14.12.2019/Статут ТОВ Кульбаба від 24.07.2002",
+                                "x-legalNameUa": "Інформація щодо підтвердження повноважень",
+                                "x-legalNameEn": "Representative information"
+                            },
+                            "id": {
+                                "type": "string",
+                                "x-legalNameUa": "Ідентифікатор учасника з пріорітетним правом",
+                                "x-legalNameEn": "Current tenant ID",
+                                "x-default": "hex",
+                                "readOnly": true
+                            },
+                            "priority": {
+                                "type": "integer",
+                                "format": "int32",
+                                "default": 0,
+                                "readOnly": true,
+                                "x-legalNameUa": "Пріорітет учасника",
+                                "x-legalNameEn": "Participant's priority"
+                            },
+                            "contract": {
+                                "x-baseClass": "prozorro_sale.jobber.packages.improvements_announcement.models.Contract",
+                                "title": "improvements_announcement.Contract",
+                                "type": "object",
+                                "x-legalNameUa": "Інформація про договір",
+                                "x-legalNameEn": "Contract Information",
+                                "properties": {
+                                    "currentContractTime": {
+                                        "type": "object",
+                                        "title": "base.TermLifeTime",
+                                        "x-baseClass": "prozorro_sale.jobber.models.core.base.TermLifeTime",
+                                        "description": "TermLifeTime model Містить дані щодо тривалості періоду (від - до) для контракту. dateTill > dateFrom",
+                                        "properties": {
+                                            "dateFrom": {
+                                                "type": "string",
+                                                "format": "date-time",
+                                                "x-default": "now",
+                                                "x-legalNameUa": "Період з",
+                                                "x-legalNameEn": "Date from"
+                                            },
+                                            "dateTill": {
+                                                "type": "string",
+                                                "format": "date-time",
+                                                "x-legalNameUa": "Період по",
+                                                "x-legalNameEn": "Date till"
+                                            },
+                                            "term": {
+                                                "type": "string",
+                                                "x-format": "duration",
+                                                "x-legalNameUa": "Строк дії",
+                                                "x-legalNameEn": "Term"
+                                            }
+                                        },
+                                        "required": [
+                                            "dateFrom",
+                                            "dateTill",
+                                            "term"
+                                        ],
+                                        "x-legalNameUa": "Дата укладення та закінчення договору оренди",
+                                        "x-legalNameEn": "Current tenant contract's terms"
+                                    },
+                                    "monthlyRentSum": {
+                                        "x-baseClass": "prozorro_sale.jobber.models.core.base.ValueUAH",
+                                        "type": "object",
+                                        "title": "base.ValueUAH",
+                                        "description": "ValueUAH model Містить дані щодо вартості. Валюта - гривня. ",
+                                        "properties": {
+                                            "currency": {
+                                                "type": "string",
+                                                "default": "UAH",
+                                                "enum": [
+                                                    "UAH"
+                                                ],
+                                                "x-legalNameUa": "Валюта",
+                                                "x-legalNameEn": "Currency"
+                                            },
+                                            "amount": {
+                                                "type": "number",
+                                                "format": "float",
+                                                "x-format": "decimal-float",
+                                                "example": 10.0,
+                                                "minimum": 0.01,
+                                                "x-legalNameUa": "Сума",
+                                                "x-legalNameEn": "Amount"
+                                            }
+                                        },
+                                        "required": [
+                                            "currency",
+                                            "amount"
+                                        ],
+                                        "x-legalNameUa": "Місячна оренда плата",
+                                        "x-legalNameEn": "Monthly rent"
+                                    },
+                                    "rentedArea": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "minimum": 0.01,
+                                        "x-legalNameUa": "Орендована площа",
+                                        "x-legalNameEn": "Rented area"
+                                    }
+                                },
+                                "required": [
+                                    "currentContractTime",
+                                    "monthlyRentSum"
+                                ]
+                            },
+                            "essentialImprovements": {
+                                "x-baseClass": "prozorro_sale.jobber.packages.improvements_announcement.models.EssentialImprovements",
+                                "title": "improvements_announcement.EssentialImprovements",
+                                "type": "object",
+                                "x-legalNameUa": "Інформація про невідʼємні поліпшення",
+                                "x-legalNameEn": "Information about essential improvements",
+                                "properties": {
+                                    "essentialCost": {
+                                        "x-baseClass": "prozorro_sale.jobber.models.core.base.ValueUAH",
+                                        "type": "object",
+                                        "title": "base.ValueUAH",
+                                        "description": "ValueUAH model Містить дані щодо вартості. Валюта - гривня. ",
+                                        "properties": {
+                                            "currency": {
+                                                "type": "string",
+                                                "default": "UAH",
+                                                "enum": [
+                                                    "UAH"
+                                                ],
+                                                "x-legalNameUa": "Валюта",
+                                                "x-legalNameEn": "Currency"
+                                            },
+                                            "amount": {
+                                                "type": "number",
+                                                "format": "float",
+                                                "x-format": "decimal-float",
+                                                "example": 10.0,
+                                                "minimum": 0,
+                                                "x-legalNameUa": "Сума",
+                                                "x-legalNameEn": "Amount"
+                                            }
+                                        },
+                                        "required": [
+                                            "currency",
+                                            "amount"
+                                        ],
+                                        "x-legalNameUa": "Вартість невідʼємних поліпшень",
+                                        "x-legalNameEn": "Cost of essential Improvements"
+                                    },
+                                    "improvementsTime": {
+                                        "type": "object",
+                                        "title": "base.LifeTimeImprovements",
+                                        "x-baseClass": "prozorro_sale.jobber.models.core.base.LifeTimeImprovements",
+                                        "description": "LifeTimeImprovements model Містить дані щодо тривалості періоду (від - до) невідʼємних поліпшень. dateTill > dateFrom",
+                                        "properties": {
+                                            "dateFrom": {
+                                                "type": "string",
+                                                "format": "date-time",
+                                                "x-legalNameUa": "Період з",
+                                                "x-legalNameEn": "Date from"
+                                            },
+                                            "dateTill": {
+                                                "type": "string",
+                                                "format": "date-time",
+                                                "x-legalNameUa": "Період по",
+                                                "x-legalNameEn": "Date till"
+                                            },
+                                            "term": {
+                                                "type": "string",
+                                                "x-format": "duration",
+                                                "x-legalNameUa": "Строк дії",
+                                                "x-legalNameEn": "Term"
+                                            }
+                                        },
+                                        "required": [
+                                            "dateTill"
+                                        ],
+                                        "x-legalNameUa": "Дата завершення невідʼємних поліпшень",
+                                        "x-legalNameEn": "Completion date"
+                                    },
+                                    "compensationTerms": {
+                                        "type": "string",
+                                        "x-legalNameUa": "Умови компенсації",
+                                        "x-legalNameEn": "Terms of compensation"
+                                    },
+                                    "essentialConsent": {
+                                        "type": "string",
+                                        "x-legalNameUa": "Рішення про згоду на невідʼємні поліпшення",
+                                        "x-legalNameEn": "Decision to consent to essential improvements"
+                                    },
+                                    "orderCost": {
+                                        "type": "string",
+                                        "x-legalNameUa": "Наказ про затвердження висновку про вартість об’єкта приватизації",
+                                        "x-legalNameEn": "Order on approval of the conclusion on the cost of the privatization object"
+                                    }
+                                },
+                                "required": [
+                                    "essentialCost",
+                                    "improvementsTime",
+                                    "compensationTerms",
+                                    "essentialConsent",
+                                    "orderCost"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "identifier",
+                            "address"
+                        ]
+                    },
+                    "x-legalNameUa": "Дані про чинного орендаря",
+                    "x-legalNameEn": "Data about participant with priority right"
+                },
+                "registrationFee": {
+                    "x-baseClass": "prozorro_sale.jobber.models.core.base.ValueUAH",
+                    "type": "object",
+                    "title": "base.ValueUAH",
+                    "description": "ValueUAH model Містить дані щодо вартості. Валюта - гривня. ",
+                    "properties": {
+                        "currency": {
+                            "type": "string",
+                            "default": "UAH",
+                            "enum": [
+                                "UAH"
+                            ],
+                            "x-legalNameUa": "Валюта",
+                            "x-legalNameEn": "Currency"
+                        },
+                        "amount": {
+                            "type": "number",
+                            "format": "float",
+                            "x-format": "decimal-float",
+                            "example": 10.0,
+                            "minimum": 0,
+                            "x-legalNameUa": "Сума",
+                            "x-legalNameEn": "Amount"
+                        }
+                    },
+                    "required": [
+                        "currency",
+                        "amount"
+                    ],
+                    "x-legalNameUa": "Реєстраційний внесок",
+                    "x-legalNameEn": "Registration fee"
+                },
+                "minimalStep": {
+                    "x-baseClass": "prozorro_sale.jobber.models.core.base.ValueUAH",
+                    "type": "object",
+                    "title": "base.ValueUAH",
+                    "description": "ValueUAH model Містить дані щодо вартості. Валюта - гривня. ",
+                    "properties": {
+                        "currency": {
+                            "type": "string",
+                            "default": "UAH",
+                            "enum": [
+                                "UAH"
+                            ],
+                            "x-legalNameUa": "Валюта",
+                            "x-legalNameEn": "Currency"
+                        },
+                        "amount": {
+                            "type": "number",
+                            "format": "float",
+                            "x-format": "decimal-float",
+                            "example": 10.0,
+                            "minimum": 0,
+                            "x-legalNameUa": "Сума",
+                            "x-legalNameEn": "Amount"
+                        }
+                    },
+                    "required": [
+                        "currency",
+                        "amount"
+                    ],
+                    "x-legalNameUa": "Розмір кроку аукціону",
+                    "x-legalNameEn": "Minimal step"
+                },
+                "minNumberOfQualifiedBids": {
+                    "type": "integer",
+                    "format": "int64",
+                    "readOnly": true,
+                    "default": 1,
+                    "x-legalNameUa": "Мінімальна кількість заяв",
+                    "x-legalNameEn": "Minimal number of bids"
+                },
+                "numberOfCurrentTenants": {
+                    "type": "integer",
+                    "format": "int32",
+                    "readOnly": true,
+                    "default": 1,
+                    "x-legalNameUa": "Кількість учасників з переважним правом",
+                    "x-legalNameEn": "Number of participants with priority right"
+                },
+                "bankAccounts": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "x-baseClass": "prozorro_sale.jobber.packages.improvements_announcement.models.BankAccountsByType",
+                        "title": "improvements_announcement.BankAccountsByType",
+                        "type": "object",
+                        "description": "bank accounts with type ",
+                        "properties": {
+                            "accountType": {
+                                "type": "string",
+                                "description": "Посилання на словник https://procedure-sandbox.prozorro.sale/api/dictionaries/accountType",
+                                "x-dictionaries": [
+                                    "accountType"
+                                ],
+                                "enum": [
+                                    "registrationFee",
+                                    "guarantee",
+                                    "payment",
+                                    "improvementCompensation"
+                                ]
+                            },
+                            "accounts": {
+                                "type": "array",
+                                "default": [],
+                                "items": {
+                                    "x-baseClass": "prozorro_sale.jobber.models.core.bank_accounts.BankAccount",
+                                    "type": "object",
+                                    "title": "base.BankAccountWithCurrency",
+                                    "description": "BankAccount model with currency <br> Містить дані про банківські реквизити з вказуванням валюти ",
+                                    "properties": {
+                                        "bankName": {
+                                            "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                            "type": "object",
+                                            "title": "base.MultiLang",
+                                            "description": " Multi language string model ",
+                                            "properties": {
+                                                "uk_UA": {
+                                                    "x-legalNameUa": "Назва українською",
+                                                    "x-legalNameEn": "Ukrainian name",
+                                                    "type": "string",
+                                                    "minLength": 1
+                                                },
+                                                "en_US": {
+                                                    "x-legalNameUa": "Назва англійською",
+                                                    "x-legalNameEn": "English name",
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "uk_UA"
+                                            ],
+                                            "x-legalNameUa": "Назва банку",
+                                            "x-legalNameEn": "Bank name"
+                                        },
+                                        "description": {
+                                            "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                            "type": "object",
+                                            "title": "base.MultiLang",
+                                            "description": " Multi language string model ",
+                                            "properties": {
+                                                "uk_UA": {
+                                                    "x-legalNameUa": "Назва українською",
+                                                    "x-legalNameEn": "Ukrainian name",
+                                                    "type": "string",
+                                                    "minLength": 1
+                                                },
+                                                "en_US": {
+                                                    "x-legalNameUa": "Назва англійською",
+                                                    "x-legalNameEn": "English name",
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "uk_UA"
+                                            ],
+                                            "x-legalNameUa": "Опис",
+                                            "x-legalNameEn": "Bank account description"
+                                        },
+                                        "accountHolder": {
+                                            "x-baseClass": "prozorro_sale.jobber.models.core.BankAccountHolder",
+                                            "type": "object",
+                                            "title": "base.BankAccountHolder",
+                                            "description": "BankAccountHolder model <br> Містить дані про банківські реквизити одержувача<br> Обов'язкове до заповнення ",
+                                            "properties": {
+                                                "identifier": {
+                                                    "x-baseClass": "prozorro_sale.jobber.models.core.base.Identifier",
+                                                    "type": "object",
+                                                    "title": "base.Identifier",
+                                                    "description": "Identifier model Містить дані щодо ідентифікації учасника ",
+                                                    "properties": {
+                                                        "scheme": {
+                                                            "description": "Обирається одне значення зі словників: <br> https://procedure-sandbox.prozorro.sale/api/classifiers/identifiers <br> https://procedure-sandbox.prozorro.sale/api/classifiers/ua_identifiers ",
+                                                            "type": "string",
+                                                            "x-dictionaries": [
+                                                                "identifiers",
+                                                                "ua_identifiers"
+                                                            ],
+                                                            "x-legalNameUa": "Ідентифікатори організації",
+                                                            "x-legalNameEn": "ID type"
+                                                        },
+                                                        "legalName": {
+                                                            "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                                            "type": "object",
+                                                            "title": "base.MultiLang",
+                                                            "description": " Multi language string model ",
+                                                            "properties": {
+                                                                "uk_UA": {
+                                                                    "x-legalNameUa": "Назва українською",
+                                                                    "x-legalNameEn": "Ukrainian name",
+                                                                    "type": "string",
+                                                                    "minLength": 1
+                                                                },
+                                                                "en_US": {
+                                                                    "x-legalNameUa": "Назва англійською",
+                                                                    "x-legalNameEn": "English name",
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "uk_UA"
+                                                            ],
+                                                            "x-legalNameUa": "Повна юридична назва організації",
+                                                            "x-legalNameEn": "Legal name"
+                                                        },
+                                                        "id": {
+                                                            "type": "string",
+                                                            "x-legalNameUa": "Код ЄДРПОУ або ІПН або паспорт",
+                                                            "x-legalNameEn": "ID"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "scheme",
+                                                        "legalName",
+                                                        "id"
+                                                    ],
+                                                    "x-legalNameUa": "Ідентифікатор одержувача",
+                                                    "x-legalNameEn": "Identifier"
+                                                }
+                                            },
+                                            "required": [
+                                                "identifier"
+                                            ],
+                                            "x-legalNameUa": "Реквізити одержувача",
+                                            "x-legalNameEn": "Account holder"
+                                        },
+                                        "accountIdentifications": {
+                                            "type": "array",
+                                            "default": [],
+                                            "minItems": 1,
+                                            "items": {
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.AccountIdentification",
+                                                "type": "object",
+                                                "title": "base.AccountIdentification",
+                                                "description": "АccountIdentification model <br> Містить дані щодо можливих, до заповнення, банківських ідентифікаторів, є обов'язковою складовою моделі BankAccount ",
+                                                "properties": {
+                                                    "scheme": {
+                                                        "description": "Обирається одне значення зі словника https://procedure-sandbox.prozorro.sale/api/dictionaries/accountIdentifiers (Окрім FOR-IBAN) ",
+                                                        "type": "string",
+                                                        "x-dictionaries": [
+                                                            "accountIdentifiers"
+                                                        ],
+                                                        "x-exclude-masks": [
+                                                            "UA-EDR",
+                                                            "UA-MFO",
+                                                            "UA-accountNumber",
+                                                            "FOR-IBAN"
+                                                        ],
+                                                        "x-legalNameUa": "Тип банківського ідентифікатора",
+                                                        "x-legalNameEn": "Account identification type"
+                                                    },
+                                                    "id": {
+                                                        "type": "string",
+                                                        "x-legalNameUa": "Ідентифікатор",
+                                                        "x-legalNameEn": "Account identification ID"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "scheme"
+                                                ]
+                                            },
+                                            "x-legalNameUa": "Банківські реквізити",
+                                            "x-legalNameEn": "Account identifications"
+                                        },
+                                        "paymentPurpose": {
+                                            "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                            "type": "object",
+                                            "title": "base.MultiLang",
+                                            "description": " Multi language string model ",
+                                            "properties": {
+                                                "uk_UA": {
+                                                    "x-legalNameUa": "Назва українською",
+                                                    "x-legalNameEn": "Ukrainian name",
+                                                    "type": "string",
+                                                    "minLength": 1
+                                                },
+                                                "en_US": {
+                                                    "x-legalNameUa": "Назва англійською",
+                                                    "x-legalNameEn": "English name",
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "uk_UA"
+                                            ],
+                                            "x-legalNameUa": "Призначення платежу",
+                                            "x-legalNameEn": "Payment purpose"
+                                        },
+                                        "currency": {
+                                            "type": "string",
+                                            "enum": [
+                                                "UAH",
+                                                "USD",
+                                                "EUR"
+                                            ],
+                                            "x-legalNameUa": "Валюта",
+                                            "x-legalNameEn": "Currency"
+                                        }
+                                    },
+                                    "required": [
+                                        "accountHolder",
+                                        "accountIdentifications",
+                                        "currency"
+                                    ]
+                                }
+                            }
+                        },
+                        "x-legalNameUa": "Банківські рахунки",
+                        "x-legalNameEn": "Bank accounts"
+                    },
+                    "x-legalNameUa": "Банківські рахунки організатора",
+                    "x-legalNameEn": "Bank accounts"
+                },
+                "accessDetails": {
+                    "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                    "type": "object",
+                    "title": "base.MultiLang",
+                    "description": " Multi language string model ",
+                    "properties": {
+                        "uk_UA": {
+                            "x-legalNameUa": "Назва українською",
+                            "x-legalNameEn": "Ukrainian name",
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "en_US": {
+                            "x-legalNameUa": "Назва англійською",
+                            "x-legalNameEn": "English name",
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "uk_UA"
+                    ],
+                    "x-legalNameUa": "Порядок ознайомлення з майном, час і місце проведення огляду об’єкта",
+                    "x-legalNameEn": "Auction access details"
+                },
+                "valueAddedTaxCharged": {
+                    "type": "boolean",
+                    "default": true,
+                    "x-legalNameUa": "На фінальну суму нараховується ПДВ",
+                    "x-legalNameEn": "Value added tax charged"
+                },
+                "priorityRight": {
+                    "type": "boolean",
+                    "default": true,
+                    "enum": [
+                        true
+                    ],
+                    "x-legalNameUa": "Наявність переважного права у чинного орендаря",
+                    "x-legalNameEn": "The current tenant has a priority right"
+                }
+            },
+            "required": [
+                "bankAccounts",
+                "minimalStep",
+                "value",
+                "guarantee",
+                "registrationFee",
+                "accessDetails",
+                "currentTenants"
+            ],
+            "x-baseClass": "prozorro_sale.jobber.packages.improvements_announcement.models.InitialProperties"
+        },
+        "saleCondition": {
+            "x-legalNameUa": "Наявність умов продажу",
+            "x-legalNameEn": "Sale conditions",
+            "type": "string",
+            "default": "yes",
+            "description": "yes - Так, no - Ні, notSpecified - Не визначено",
+            "enum": [
+                "yes"
+            ]
+        },
+        "relatedEntities": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "список пов'язаних сутностей, які необхідні для створення сутностей producedEntities",
+            "items": {
+                "x-baseClass": "prozorro_sale.jobber.models.core.entities.RelatedEntity",
+                "type": "object",
+                "title": "base.RelatedEntity",
+                "description": "Information about linked object used as source for generating produced entities ",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "Тип зв'язку",
+                        "enum": [
+                            "asset"
+                        ]
+                    },
+                    "_id": {
+                        "type": "string",
+                        "x-legalNameUa": "Внутрішній ідентифікатор пов'язанного сутності",
+                        "x-legalNameEn": "ID related entity",
+                        "x-serialize_when_none": false,
+                        "x-format": "object-id"
+                    },
+                    "objectId": {
+                        "type": "string",
+                        "description": "Людиночитаємий ідентифікатор пов'язанної сутності ",
+                        "example": "RAS001-UA-20200220-12345",
+                        "x-legalNameUa": "Людиночитаємий ідентифікатор пов'язанної сутності",
+                        "x-legalNameEn": "Related object id"
+                    },
+                    "archiveId": {
+                        "type": "string",
+                        "readOnly": true,
+                        "x-legalNameUa": "Внутрішній ідентифікатор архівної версії пов'язанної сутності. Використвується якщо треба мати информацію про стан сутності коли було опубліковано ІП",
+                        "x-legalNameEn": "ID archive id",
+                        "x-serialize_when_none": false,
+                        "x-format": "object-id"
+                    },
+                    "url": {
+                        "type": "string",
+                        "readOnly": true,
+                        "description": "Direct url to related entity. It could be link to latest version until first produced object created or link to archive "
+                    }
+                },
+                "required": [
+                    "_id",
+                    "type",
+                    "objectId"
+                ]
+            }
+        },
+        "decisions": {
+            "type": "array",
+            "description": "Рішення про затвердження умов продажу",
+            "items": {
+                "x-baseClass": "prozorro_sale.jobber.models.core.base.Decision",
+                "type": "object",
+                "title": "improvements_announcement.ImprovementsAnnouncementDecision",
+                "description": "Рішення органу приватизації про затвердження умов продажу ",
+                "properties": {
+                    "decisionTitle": {
+                        "type": "string",
+                        "minLength": 1,
+                        "x-legalNameUa": "Найменування рішення",
+                        "x-legalNameEn": "Decision title"
+                    },
+                    "decisionNumber": {
+                        "type": "string",
+                        "minLength": 1,
+                        "x-legalNameUa": "Номер рішення",
+                        "x-legalNameEn": "Decision number"
+                    },
+                    "decisionDate": {
+                        "type": "string",
+                        "format": "date-time",
+                        "x-legalNameUa": "Дата рішення",
+                        "x-legalNameEn": "Decision date"
+                    },
+                    "decisionOf": {
+                        "description": "Значення за замовченням - 'improvements_announcement' ",
+                        "type": "string",
+                        "enum": [
+                            "improvements_announcement"
+                        ],
+                        "default": "improvements_announcement",
+                        "x-legalNameUa": "Тип рішення",
+                        "x-legalNameEn": "Decision of"
+                    }
+                },
+                "required": [
+                    "decisionTitle",
+                    "decisionNumber",
+                    "decisionDate",
+                    "decisionOf"
+                ]
+            }
+        },
+        "presentationUrl": {
+            "type": "string",
+            "format": "uri",
+            "example": "http://string.com",
+            "x-legalNameUa": "Презентація обʼєкта",
+            "x-legalNameEn": "Presentation of the object"
+        },
+        "presentationUrlEN": {
+            "type": "string",
+            "format": "uri",
+            "example": "http://string.com",
+            "x-legalNameUa": "Англомовна презентація об’єкта",
+            "x-legalNameEn": "English presentation of the object"
+        },
+        "producedEntities": {
+            "type": "array",
+            "description": "список створених сутностей",
+            "default": [],
+            "readOnly": true,
+            "items": {
+                "x-baseClass": "prozorro_sale.jobber.packages.improvements_announcement.models.ProducedEntity",
+                "type": "object",
+                "title": "improvements_announcement.ProducedEntity",
+                "description": "Describes extra properties used to build produced object ",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "readOnly": true,
+                        "description": "Тип зв'язку",
+                        "enum": [
+                            "draft",
+                            "procedure",
+                            "execution"
+                        ]
+                    },
+                    "_id": {
+                        "type": "string",
+                        "readOnly": true,
+                        "x-legalNameUa": "Внутрішній ідентифікатор створеної сутності",
+                        "x-legalNameEn": "ID",
+                        "x-default": "object_id",
+                        "x-serialize_when_none": true,
+                        "x-format": "object-id"
+                    },
+                    "objectId": {
+                        "type": "string",
+                        "readOnly": true,
+                        "description": "Людиночитаємий ідентифікатор створеної сутності ",
+                        "example": "SPA001-UA-20200220-12345",
+                        "x-legalNameUa": "ідентифікатор створеної сутності",
+                        "x-legalNameEn": "produced entity id"
+                    },
+                    "ownerToken": {
+                        "description": "Token used for get access to produced entity ",
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "url": {
+                        "type": "string",
+                        "readOnly": true,
+                        "description": "Direct url to produced entity. "
+                    }
+                }
+            }
+        },
+        "extraSpecs": {
+            "type": "array",
+            "description": "поле необхідне для уточнення базових значень спеціфікацій",
+            "default": [],
+            "minItems": 6,
+            "maxItems": 6,
+            "items": {
+                "x-baseClass": "prozorro_sale.jobber.packages.improvements_announcement.models.ExtraSpec",
+                "type": "object",
+                "title": "improvements_announcement.ExtraSpec",
+                "description": "Інформація про уточнення базових специфікацій ",
+                "properties": {
+                    "periods": {
+                        "type": "array",
+                        "items": {
+                            "x-format": "polymodel",
+                            "x-claim-func": "prozorro_sale.jobber.utils.period_spec_claim_func",
+                            "anyOf": {
+                                "improvements_announcement.AuctionPeriodSpec": {
+                                    "type": "object",
+                                    "title": "improvements_announcement.AuctionPeriodSpec",
+                                    "description": "Configurate auction period specification of produced entities ",
+                                    "properties": {
+                                        "periodName": {
+                                            "type": "string",
+                                            "description": "name of period",
+                                            "enum": [
+                                                "auctionPeriod"
+                                            ]
+                                        },
+                                        "startDate": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "x-legalNameUa": "Дата та час початку",
+                                            "x-legalNameEn": "Start date"
+                                        },
+                                        "endDate": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "x-legalNameUa": "Дата та час завершення",
+                                            "x-legalNameEn": "End date"
+                                        }
+                                    },
+                                    "required": [
+                                        "periodName",
+                                        "startDate"
+                                    ]
+                                },
+                                "improvements_announcement.TenderPeriodSpec": {
+                                    "type": "object",
+                                    "title": "improvements_announcement.TenderPeriodSpec",
+                                    "x-baseClass": "prozorro_sale.jobber.packages.improvements_announcement.models.TenderPeriodSpec",
+                                    "description": "Configurate tender period specification of produced entities ",
+                                    "properties": {
+                                        "periodName": {
+                                            "type": "string",
+                                            "description": "name of period",
+                                            "enum": [
+                                                "tenderPeriod"
+                                            ]
+                                        },
+                                        "duration": {
+                                            "type": "array",
+                                            "x-legalNameUa": "Тривалість",
+                                            "x-legalNameEn": "Duration",
+                                            "items": {
+                                                "x-baseClass": "prozorro_sale.jobber.models.core.Duration",
+                                                "type": "object",
+                                                "title": "base.Duration",
+                                                "description": "Duration model ",
+                                                "properties": {
+                                                    "unit": {
+                                                        "type": "string",
+                                                        "description": "Name of duration unit",
+                                                        "enum": [
+                                                            "b_day",
+                                                            "c_day",
+                                                            "hour",
+                                                            "minute",
+                                                            "second"
+                                                        ]
+                                                    },
+                                                    "quantity": {
+                                                        "type": "integer",
+                                                        "format": "int64",
+                                                        "minimum": 1,
+                                                        "x-legalNameUa": "Кількість",
+                                                        "x-legalNameEn": "Quantity"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "unit",
+                                                    "quantity"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "periodName",
+                                        "duration"
+                                    ]
+                                }
+                            }
+                        },
+                        "x-legalNameUa": "Уточнення до періодів",
+                        "x-legalNameEn": "Base periods specs overwrite config"
+                    },
+                    "dutchStep": {
+                        "x-baseClass": "prozorro_sale.jobber.models.core.base.DutchStep",
+                        "type": "object",
+                        "description": "Поля dutchStepPercent та dutchStepValue автогенеруються на рівні ЦБД, без можливості внесення змін Організатором <br> Для поля dutchStepQuantity ЦБД формує дефолтне, Організатор має можливість змінити дефолтне значення. ",
+                        "x-legalNameUa": "Крок голландського раунду",
+                        "x-legalNameEn": "Dutch steps",
+                        "title": "base.DutchStep",
+                        "properties": {
+                            "dutchStepQuantity": {
+                                "type": "integer",
+                                "format": "int64",
+                                "maximum": 99,
+                                "default": 99,
+                                "minimum": 1,
+                                "x-legalNameUa": "Кількість кроків",
+                                "x-legalNameEn": "Dutch steps quantity"
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "periods"
+                ]
+            }
+        },
+        "cancellations": {
+            "type": "array",
+            "x-format": "list-object",
+            "default": [],
+            "items": {
+                "x-baseClass": "prozorro_sale.jobber.models.core.base.Cancellation",
+                "type": "object",
+                "title": "base.Cancellation",
+                "description": "Cancellation model <br> Містить дані щодо скасування ",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "readOnly": true,
+                        "x-legalNameUa": "Ідентифікатор об'єкта скасування",
+                        "x-legalNameEn": "Cancellation ID",
+                        "x-default": "hex"
+                    },
+                    "reason": {
+                        "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                        "type": "object",
+                        "title": "base.MultiLang",
+                        "description": " Multi language string model ",
+                        "properties": {
+                            "uk_UA": {
+                                "x-legalNameUa": "Назва українською",
+                                "x-legalNameEn": "Ukrainian name",
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "en_US": {
+                                "x-legalNameUa": "Назва англійською",
+                                "x-legalNameEn": "English name",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "uk_UA"
+                        ],
+                        "x-legalNameUa": "Причина скасування",
+                        "x-legalNameEn": "Cancellation reason"
+                    },
+                    "documents": {
+                        "type": "array",
+                        "x-format": "list-object",
+                        "default": [],
+                        "items": {
+                            "x-baseClass": "prozorro_sale.jobber.models.core.documents.Document",
+                            "type": "object",
+                            "title": "base.CancellationDocument",
+                            "description": "Document model <br> Містить дані щодо структури документу ",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "x-default": "hex",
+                                    "x-legalNameUa": "Ідентифікатор документу",
+                                    "x-legalNameEn": "Document ID",
+                                    "readOnly": true
+                                },
+                                "title": {
+                                    "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                    "type": "object",
+                                    "title": "base.MultiLang",
+                                    "description": " Multi language string model ",
+                                    "properties": {
+                                        "uk_UA": {
+                                            "x-legalNameUa": "Назва українською",
+                                            "x-legalNameEn": "Ukrainian name",
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "en_US": {
+                                            "x-legalNameUa": "Назва англійською",
+                                            "x-legalNameEn": "English name",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "uk_UA"
+                                    ],
+                                    "x-legalNameUa": "Назва документу",
+                                    "x-legalNameEn": "Document title"
+                                },
+                                "description": {
+                                    "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                    "type": "object",
+                                    "title": "base.MultiLang",
+                                    "description": " Multi language string model ",
+                                    "properties": {
+                                        "uk_UA": {
+                                            "x-legalNameUa": "Назва українською",
+                                            "x-legalNameEn": "Ukrainian name",
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "en_US": {
+                                            "x-legalNameUa": "Назва англійською",
+                                            "x-legalNameEn": "English name",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "uk_UA"
+                                    ],
+                                    "x-legalNameUa": "Опис документу",
+                                    "x-legalNameEn": "Document description"
+                                },
+                                "url": {
+                                    "type": "string",
+                                    "x-format": "ds-url",
+                                    "x-legalNameUa": "Посилання на документ",
+                                    "x-legalNameEn": "Document link",
+                                    "readOnly": true,
+                                    "example": "http://string.com"
+                                },
+                                "relatedDocument": {
+                                    "description": "Ідентифікатор, що відображається тільки в документі digitalSignature та використовується <br> для відображення зв'язку між цифровим підписом та документом ",
+                                    "type": "string",
+                                    "example": "5e300ec4080b60d45dc28bb8",
+                                    "x-legalNameUa": "Пов'язаний документ",
+                                    "x-legalNameEn": "Related document"
+                                },
+                                "documentOf": {
+                                    "type": "string",
+                                    "readOnly": true,
+                                    "enum": [
+                                        "cancellation"
+                                    ]
+                                },
+                                "documentType": {
+                                    "type": "string",
+                                    "enum": [
+                                        "cancellationDetails",
+                                        "digitalSignature"
+                                    ]
+                                },
+                                "datePublished": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "x-default": "now",
+                                    "x-legalNameUa": "Дата публікації документу",
+                                    "x-legalNameEn": "Document publishing date",
+                                    "readOnly": true
+                                },
+                                "dateModified": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "x-default": "now",
+                                    "x-legalNameUa": "Остання дата редагування документу",
+                                    "x-legalNameEn": "Document modified date",
+                                    "readOnly": true
+                                },
+                                "index": {
+                                    "description": "Чим менше значення поля, тим вище документ буде при відображенні на майданчиках. <br> Основним документом вважається документ з мінімальним значенням індексу. <br> Якщо параметр не зазначений, документи будуть виводитись останніми у переліку. <br> Якщо кілька документів мають однакове значення параметру, порядок сортування буде залежати від dateModified, <br> Пріоритет у документів доданих раніше. ",
+                                    "type": "integer",
+                                    "format": "int64",
+                                    "x-legalNameUa": "Параметр сортування ілюстрацій",
+                                    "x-legalNameEn": "Document index"
+                                },
+                                "format": {
+                                    "type": "string",
+                                    "x-legalNameUa": "Формат документу",
+                                    "x-legalNameEn": "Document format",
+                                    "readOnly": true
+                                },
+                                "language": {
+                                    "type": "string",
+                                    "x-legalNameUa": "Мова документу",
+                                    "x-legalNameEn": "Document language"
+                                },
+                                "hash": {
+                                    "type": "string",
+                                    "x-legalNameUa": "Хеш документу",
+                                    "x-legalNameEn": "Document hash"
+                                },
+                                "token": {
+                                    "type": "string"
+                                },
+                                "_ds_id": {
+                                    "description": "Ідентифікатор документа в document service",
+                                    "type": "string",
+                                    "readOnly": true
+                                },
+                                "_ds_scope": {
+                                    "description": "Тип документа за доступом [public/private]",
+                                    "type": "string",
+                                    "readOnly": true
+                                }
+                            },
+                            "required": [
+                                "title",
+                                "documentOf"
+                            ]
+                        }
+                    },
+                    "datePublished": {
+                        "type": "string",
+                        "format": "date-time",
+                        "x-default": "now",
+                        "x-legalNameUa": "Дата скасування",
+                        "x-legalNameEn": "Cancellation date"
+                    }
+                },
+                "required": [
+                    "reason"
+                ]
+            }
+        },
+        "periods": {
+            "type": "object",
+            "readOnly": true,
+            "default": null,
+            "description": "Опис всіх періодів об'єкта",
+            "properties": {
+                "rectificationPeriod": {
+                    "x-baseClass": "prozorro_sale.jobber.models.core.base.Period",
+                    "type": "object",
+                    "title": "base.Period",
+                    "description": "Period model <br> Містить дані щодо кожного з періодів, а також аварду та договору (за наявності). ",
+                    "properties": {
+                        "startDate": {
+                            "type": "string",
+                            "format": "date-time",
+                            "readOnly": true,
+                            "x-default": "now",
+                            "x-legalNameUa": "Дата та час початку",
+                            "x-legalNameEn": "Start date"
+                        },
+                        "endDate": {
+                            "type": "string",
+                            "format": "date-time",
+                            "readOnly": true,
+                            "x-legalNameUa": "Дата та час завершення",
+                            "x-legalNameEn": "End date"
+                        }
+                    },
+                    "required": [
+                        "startDate"
+                    ],
+                    "readOnly": true,
+                    "x-legalNameUa": "Період редагування лота",
+                    "x-legalNameEn": "Rectification Period"
+                }
+            }
+        },
+        "timer": {
+            "description": "час до наступної події",
+            "type": "string",
+            "format": "date-time",
+            "x-format": "timer",
+            "readOnly": true,
+            "x-serialize_when_none": false
+        },
+        "archiveId": {
+            "type": "string",
+            "x-format": "object-id",
+            "readOnly": true,
+            "x-serialize_when_none": false
+        },
+        "proceduresInfo": {
+            "description": "autogenerated field with information about all related procedures ",
+            "type": "array",
+            "items": {
+                "type": "object",
+                "x-format": "multidict"
+            },
+            "readOnly": true
+        },
+        "additionalInformation": {
+            "type": "array",
+            "x-format": "list-object",
+            "default": [],
+            "items": {
+                "x-baseClass": "prozorro_sale.jobber.models.core.base.AdditionalInformation",
+                "type": "object",
+                "title": "base.AdditionalInformation",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "x-legalNameUa": "Ідентифікатор об'єкту додаткової інформації",
+                        "x-legalNameEn": "Additional information ID",
+                        "x-default": "hex",
+                        "readOnly": true
+                    },
+                    "owner": {
+                        "type": "string",
+                        "readOnly": true,
+                        "x-legalNameUa": "Ідентифікатор власника об'єкта додаткової інформації",
+                        "x-legalNameEn": "Owner ID"
+                    },
+                    "datePublished": {
+                        "type": "string",
+                        "format": "date-time",
+                        "x-default": "now",
+                        "x-legalNameUa": "Дата публікації",
+                        "x-legalNameEn": "Publish date",
+                        "readOnly": true
+                    },
+                    "dateModified": {
+                        "type": "string",
+                        "format": "date-time",
+                        "x-default": "now",
+                        "x-legalNameUa": "Дата модифікації",
+                        "x-legalNameEn": "Modification date",
+                        "readOnly": true
+                    },
+                    "description": {
+                        "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                        "type": "object",
+                        "title": "base.MultiLang",
+                        "description": " Multi language string model ",
+                        "properties": {
+                            "uk_UA": {
+                                "x-legalNameUa": "Назва українською",
+                                "x-legalNameEn": "Ukrainian name",
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "en_US": {
+                                "x-legalNameUa": "Назва англійською",
+                                "x-legalNameEn": "English name",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "uk_UA"
+                        ],
+                        "x-legalNameUa": "Опис додаткової інформації",
+                        "x-legalNameEn": "Additional information description"
+                    },
+                    "initiator": {
+                        "type": "string",
+                        "description": "обирається зі словника https://procedure-sandbox.prozorro.sale/api/dictionaries/additional_info_initiators",
+                        "x-dictionaries": [
+                            "additional_info_initiators"
+                        ],
+                        "x-legalNameUa": "Ініціатор публікації додаткової інформації",
+                        "x-legalNameEn": "Additional information initiator"
+                    },
+                    "initiatorOther": {
+                        "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                        "type": "object",
+                        "title": "base.MultiLang",
+                        "description": " Multi language string model ",
+                        "properties": {
+                            "uk_UA": {
+                                "x-legalNameUa": "Назва українською",
+                                "x-legalNameEn": "Ukrainian name",
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "en_US": {
+                                "x-legalNameUa": "Назва англійською",
+                                "x-legalNameEn": "English name",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "uk_UA"
+                        ],
+                        "x-legalNameUa": "Ініціатор публікації",
+                        "x-legalNameEn": "Initiator"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "обирається зі словника https://procedure-sandbox.prozorro.sale/api/dictionaries/additional_info_reason",
+                        "x-dictionaries": [
+                            "additional_info_reason"
+                        ],
+                        "x-legalNameUa": "Причина публікації додаткової інформації",
+                        "x-legalNameEn": "Additional information reason"
+                    },
+                    "reasonOther": {
+                        "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                        "type": "object",
+                        "title": "base.MultiLang",
+                        "description": " Multi language string model ",
+                        "properties": {
+                            "uk_UA": {
+                                "x-legalNameUa": "Назва українською",
+                                "x-legalNameEn": "Ukrainian name",
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "en_US": {
+                                "x-legalNameUa": "Назва англійською",
+                                "x-legalNameEn": "English name",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "uk_UA"
+                        ],
+                        "x-legalNameUa": "Причина публікації",
+                        "x-legalNameEn": "Reason"
+                    },
+                    "documents": {
+                        "type": "array",
+                        "x-format": "list-object",
+                        "default": [],
+                        "items": {
+                            "x-baseClass": "prozorro_sale.jobber.models.core.documents.Document",
+                            "type": "object",
+                            "title": "base.Document",
+                            "description": "Document model <br> Містить дані щодо структури документу ",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "x-default": "hex",
+                                    "x-legalNameUa": "Ідентифікатор документу",
+                                    "x-legalNameEn": "Document ID",
+                                    "readOnly": true
+                                },
+                                "title": {
+                                    "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                    "type": "object",
+                                    "title": "base.MultiLang",
+                                    "description": " Multi language string model ",
+                                    "properties": {
+                                        "uk_UA": {
+                                            "x-legalNameUa": "Назва українською",
+                                            "x-legalNameEn": "Ukrainian name",
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "en_US": {
+                                            "x-legalNameUa": "Назва англійською",
+                                            "x-legalNameEn": "English name",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "uk_UA"
+                                    ],
+                                    "x-legalNameUa": "Назва документу",
+                                    "x-legalNameEn": "Document title"
+                                },
+                                "description": {
+                                    "x-baseClass": "prozorro_sale.jobber.models.core.base.MultiLang",
+                                    "type": "object",
+                                    "title": "base.MultiLang",
+                                    "description": " Multi language string model ",
+                                    "properties": {
+                                        "uk_UA": {
+                                            "x-legalNameUa": "Назва українською",
+                                            "x-legalNameEn": "Ukrainian name",
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "en_US": {
+                                            "x-legalNameUa": "Назва англійською",
+                                            "x-legalNameEn": "English name",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "uk_UA"
+                                    ],
+                                    "x-legalNameUa": "Опис документу",
+                                    "x-legalNameEn": "Document description"
+                                },
+                                "url": {
+                                    "type": "string",
+                                    "x-format": "ds-url",
+                                    "x-legalNameUa": "Посилання на документ",
+                                    "x-legalNameEn": "Document link",
+                                    "readOnly": true,
+                                    "example": "http://string.com"
+                                },
+                                "relatedDocument": {
+                                    "description": "Ідентифікатор, що відображається тільки в документі digitalSignature та використовується <br> для відображення зв'язку між цифровим підписом та документом ",
+                                    "type": "string",
+                                    "example": "5e300ec4080b60d45dc28bb8",
+                                    "x-legalNameUa": "Пов'язаний документ",
+                                    "x-legalNameEn": "Related document"
+                                },
+                                "documentOf": {
+                                    "type": "string",
+                                    "readOnly": true,
+                                    "enum": [
+                                        "additional_information"
+                                    ]
+                                },
+                                "documentType": {
+                                    "type": "string",
+                                    "enum": [
+                                        "additionalInformationDocument"
+                                    ]
+                                },
+                                "datePublished": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "x-default": "now",
+                                    "x-legalNameUa": "Дата публікації документу",
+                                    "x-legalNameEn": "Document publishing date",
+                                    "readOnly": true
+                                },
+                                "dateModified": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "x-default": "now",
+                                    "x-legalNameUa": "Остання дата редагування документу",
+                                    "x-legalNameEn": "Document modified date",
+                                    "readOnly": true
+                                },
+                                "index": {
+                                    "description": "Чим менше значення поля, тим вище документ буде при відображенні на майданчиках. <br> Основним документом вважається документ з мінімальним значенням індексу. <br> Якщо параметр не зазначений, документи будуть виводитись останніми у переліку. <br> Якщо кілька документів мають однакове значення параметру, порядок сортування буде залежати від dateModified, <br> Пріоритет у документів доданих раніше. ",
+                                    "type": "integer",
+                                    "format": "int64",
+                                    "x-legalNameUa": "Параметр сортування ілюстрацій",
+                                    "x-legalNameEn": "Document index"
+                                },
+                                "format": {
+                                    "type": "string",
+                                    "x-legalNameUa": "Формат документу",
+                                    "x-legalNameEn": "Document format",
+                                    "readOnly": true
+                                },
+                                "language": {
+                                    "type": "string",
+                                    "x-legalNameUa": "Мова документу",
+                                    "x-legalNameEn": "Document language"
+                                },
+                                "hash": {
+                                    "type": "string",
+                                    "x-legalNameUa": "Хеш документу",
+                                    "x-legalNameEn": "Document hash"
+                                },
+                                "token": {
+                                    "type": "string"
+                                },
+                                "_ds_id": {
+                                    "description": "Ідентифікатор документа в document service",
+                                    "type": "string",
+                                    "readOnly": true
+                                },
+                                "_ds_scope": {
+                                    "description": "Тип документа за доступом [public/private]",
+                                    "type": "string",
+                                    "readOnly": true
+                                }
+                            },
+                            "required": [
+                                "title",
+                                "documentOf"
+                            ]
+                        },
+                        "x-legalNameUa": "Документи додаткової інформації",
+                        "x-legalNameEn": "Additional information Documents"
+                    }
+                },
+                "required": [
+                    "description",
+                    "initiator",
+                    "reason"
+                ]
+            },
+            "readOnly": true,
+            "x-legalNameUa": "Додаткова інформація",
+            "x-legalNameEn": "Additional information"
+        },
+        "_meta": {
+            "x-baseClass": "prozorro_sale.jobber.models.core.meta.MetaData",
+            "type": "object",
+            "title": "base.MetaData",
+            "description": "MetaData model. Contains non business data <br> Містить дані про додаткові властивості об'єкта (наприклад дату модифікації) ",
+            "properties": {
+                "systemDateModified": {
+                    "type": "string",
+                    "format": "date-time",
+                    "x-default": "now",
+                    "x-legalNameUa": "Дата модифікації об'єкта",
+                    "x-legalNameEn": "Modification date",
+                    "readOnly": true
+                },
+                "procedures_with_disqualified_bids": {
+                    "description": "Використовується для розрахунку дискваліфікованих бідів, що впливає на розрахунки пов'язаних полей об'єкта. Використовується не в усіх типах об'єктів ",
+                    "type": "number",
+                    "format": "int64",
+                    "default": 0,
+                    "x-legalNameUa": "Кількість процедур з дискваліфікованими пропозиціями",
+                    "x-legalNameEn": "Number of procedures with disqualified bids",
+                    "readOnly": true
+                },
+                "last_entity_cancelled": {
+                    "type": "boolean",
+                    "x-legalNameUa": "Чи було скасовано останню сутність",
+                    "x-legalNameEn": "Was the last entity cancelled",
+                    "readOnly": true
+                },
+                "processedNotifications": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "x-legalNameUa": "Оброблені повідомлення",
+                    "x-legalNameEn": "Processed notifications",
+                    "readOnly": true
+                },
+                "ownerTransfer": {
+                    "type": "string",
+                    "readOnly": true,
+                    "x-legalNameUa": "Ідентифікатор майданчика, на який переносять обʼєкт",
+                    "x-legalNameEn": "Broker ID to which the object is transferred"
+                }
+            },
+            "readOnly": true,
+            "default": null
+        },
+        "_version": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true
+        },
+        "_protected": {
+            "type": "boolean",
+            "default": false,
+            "readOnly": true
+        }
+    },
+    "required": [
+        "pipelineMethod",
+        "initialProps",
+        "relatedEntities",
+        "decisions",
+        "extraSpecs"
+    ],
+    "x-baseClass": "prozorro_sale.jobber.packages.improvements_announcement.models.ImprovementsAnnouncement",
+    "description": "Модель описує Інформаційне повідомлення "
+}
