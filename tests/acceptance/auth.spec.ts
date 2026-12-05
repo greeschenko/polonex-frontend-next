@@ -20,7 +20,9 @@ test.describe("authentication", () => {
 
     if (isNext()) {
       await expect(page.locator("body")).toContainText(USER);
-      await expect(page.locator("body")).toContainText("Кабінет");
+      // React-style UserMenu: email button opens a dropdown.
+      await page.locator(`button:has-text("${USER}")`).first().click();
+      await expect(page.locator("text=Особистий профіль")).toBeVisible();
     }
 
     const session = await page.request.get("/prozorrosale/user/session-auth");

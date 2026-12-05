@@ -10,6 +10,8 @@ import WhatsAppIcon from "@material-ui/icons/WhatsApp";
 import TelegramIcon from "./legacy/icons/Telegram.svg";
 import ViberIcon from "./legacy/icons/Viber.svg";
 import { UserConfig } from "../lib/session";
+import UserMenu from "./legacy/landing/UserMenu.js";
+import { setPageAdapter } from "./navigation";
 
 const useStyles = makeStyles((theme) => ({
   root: {
@@ -113,15 +115,7 @@ export default function SiteHeader({ config }: Props) {
                 </Button>
               </div>
             ) : (
-              <div className={classes.authBox}>
-                <span className={classes.email}>{config.PROUSEREMAIL}</span>
-                <Button variant="outlined" color="primary" href="/site/cdb3/dashboard">
-                  Кабінет
-                </Button>
-                <Button variant="text" color="primary" href="/prozorrosale/user/logout">
-                  Вийти
-                </Button>
-              </div>
+              <UserMenu config={config} setPage={setPageAdapter} />
             )}
           </Grid>
         </Grid>

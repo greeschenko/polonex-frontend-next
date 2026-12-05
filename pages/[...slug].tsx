@@ -1,4 +1,5 @@
 import dynamic from "next/dynamic";
+import Head from "next/head";
 import { GetServerSideProps } from "next";
 import { OLD_TYPE_MAP } from "../lib/registryMeta";
 
@@ -63,5 +64,17 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
 };
 
 export default function CatchAll() {
-  return <LegacyApp />;
+  return (
+    <>
+      <Head>
+        <title>Прозоро продажі, тендери та закупівлі — товарна біржа Polonex</title>
+        <meta
+          name="description"
+          content="Аукціони ProZorro: продаж, оренда та приватизація майна. Товарна біржа «Електронні торгові системи» (Polonex)."
+        />
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <LegacyApp />
+    </>
+  );
 }

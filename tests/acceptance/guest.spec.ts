@@ -78,6 +78,19 @@ test.describe("guest flows", () => {
     }
   });
 
+  test("meta tags and Binotel widget", async ({ page }) => {
+    await page.goto("/");
+    const html = await page.content();
+    expect(html).toContain("widgets.binotel.com");
+    expect(html).toContain('name="viewport"');
+    expect(html).toContain("initial-scale=1.0");
+    expect(html).toContain("X-UA-Compatible");
+    await expect(page).toHaveTitle(/Polonex/);
+
+    await page.goto("/site/cdb3/dashboard");
+    await expect(page).toHaveTitle(/Polonex/);
+  });
+
   test("legacy URLs redirect with 301", async ({ request }) => {
     test.skip(!isNext(), "301 redirects exist only in Next");
     const res = await request.get("/site/cdb3/auctions", { maxRedirects: 0 });
