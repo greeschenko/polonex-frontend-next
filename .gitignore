@@ -11,3 +11,5 @@ tsconfig.tsbuildinfo
 test-results/
 playwright-report/
 tests/screenshots/
+
+test-results-e2e/

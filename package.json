@@ -8,7 +8,8 @@
     "start": "next start -p 3001",
     "test:acceptance": "playwright test",
     "test:acceptance:next": "ACCEPTANCE_LABEL=next playwright test",
-    "test:acceptance:spa": "ACCEPTANCE_LABEL=spa playwright test"
+    "test:acceptance:spa": "ACCEPTANCE_LABEL=spa playwright test",
+    "test:e2e:auction": "playwright test -c playwright.e2e.config.ts"
   },
   "dependencies": {
     "@date-io/date-fns": "1.3.13",

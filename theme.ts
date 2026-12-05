@@ -1,12 +1,17 @@
 import { createMuiTheme } from "@material-ui/core/styles";
 
-// Мінімальна тема для PoC. Далі сюди переноситься поточна тема застосунку.
+// Точно як у React-версії (polonex-frontend/src/App.js).
 export const theme = createMuiTheme({
   palette: {
-    primary: { main: "#1f4e79" },
-    secondary: { main: "#f5a623" },
+    primary: {
+      main: "#666fef",
+    },
+    secondary: {
+      main: "#EC7F5A",
+      contrastText: "#fff",
+    },
   },
   typography: {
-    fontFamily: "Roboto, Arial, sans-serif",
+    fontFamily: ["TTNorms-Medium", "Roboto", "Arial", "sans-serif"].join(","),
   },
 });
