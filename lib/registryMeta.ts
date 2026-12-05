@@ -108,7 +108,19 @@ export function nameOf(value: any): string {
 }
 
 export function itemId(item: any): string {
-  return String(item?.id || item?._id || item?.ID || "");
+  // Registry objects (Postgres) expose numeric `ID` plus `objectid`/`registryObjectId`;
+  // the detail endpoint expects objectid or RGL... — never the numeric row id.
+  const candidates = [
+    item?.objectid,
+    item?.registryObjectId,
+    item?._id,
+    item?.id,
+    item?.ID,
+  ];
+  for (const value of candidates) {
+    if (typeof value === "string" && value.length > 0) return value;
+  }
+  return "";
 }
 
 export function itemTitle(item: any): string {
@@ -116,6 +128,8 @@ export function itemTitle(item: any): string {
     nameOf(item?.title) ||
     nameOf(item?.description) ||
     nameOf(item?.name) ||
+    item?.objectTitle ||
+    item?.objectAddress ||
     itemId(item) ||
     "Без назви"
   );

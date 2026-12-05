@@ -35,7 +35,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     try {
       const data = await apiGet<any[]>(
         entity.listPath,
-        { limit: 1000, offset: 0, sort: "-date" },
+        { limit: 1000, offset: 0, sort: "-date", user: "0" },
         300
       );
       (data.data || []).forEach((item) => {

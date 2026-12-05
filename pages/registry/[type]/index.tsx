@@ -53,6 +53,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
       limit: PAGE_SIZE,
       offset: (page - 1) * PAGE_SIZE,
       sort: "-date",
+      user: "0",
     });
     return {
       props: {

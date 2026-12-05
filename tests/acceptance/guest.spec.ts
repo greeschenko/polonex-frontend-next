@@ -59,6 +59,25 @@ test.describe("guest flows", () => {
     }
   });
 
+
+  test("registry lists return real data and open details", async ({ page }) => {
+    test.skip(!isNext(), "clean registry URLs exist only in Next");
+
+    for (const slug of ["objects", "assets", "announcements", "executions", "redemptions"]) {
+      await page.goto(`/registry/${slug}`);
+      await expect(page.locator("body")).toContainText(/Знайдено:\s*\d+/);
+
+      const link = page.locator(`a[href^="/registry/${slug}/"]`).first();
+      if (await link.count()) {
+        await link.click();
+        await expect(page).toHaveURL(new RegExp(`/registry/${slug}/`));
+        await expect(page.locator("body")).toContainText(/Опис|Документи/);
+        await page.waitForTimeout(500);
+        await shot(page, `10-${slug}-detail`);
+      }
+    }
+  });
+
   test("legacy URLs redirect with 301", async ({ request }) => {
     test.skip(!isNext(), "301 redirects exist only in Next");
     const res = await request.get("/site/cdb3/auctions", { maxRedirects: 0 });
