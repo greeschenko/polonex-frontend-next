@@ -78,6 +78,30 @@ test.describe("guest flows", () => {
     }
   });
 
+  test("register sections switch without React errors", async ({ page }) => {
+    test.skip(!isNext(), "register sections exist only in Next");
+
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.goto("/register");
+    const tabs = [
+      ["Заявки", "leaserequest"],
+      ["Дії", "leaseaction"],
+      ["Договори", "leasecontracts"],
+      ["Об'єкти МП", "assets"],
+    ] as const;
+
+    for (const [label, section] of tabs) {
+      await page.getByRole("button", { name: label, exact: true }).first().click();
+      await expect(page).toHaveURL(new RegExp(`/register\\?section=${section}`));
+      await expect(page.locator("body")).not.toContainText("Cannot read properties");
+      await expect(page.locator("body")).not.toContainText("ERROR");
+    }
+
+    expect(errors).toEqual([]);
+  });
+
   test("meta tags and Binotel widget", async ({ page }) => {
     await page.goto("/");
     const html = await page.content();

@@ -13,6 +13,21 @@ export function setPageAdapter(page: string, id?: string) {
     polonexauctionsall: "/auctions",
     login: "/prozorrosale/user/login",
     regselect: "/prozorrosale/user/regselect",
+
+    // Розділи реєстру (RegisterMenu).
+    leaserequest: "/register?section=leaserequest",
+    leaseaction: "/register?section=leaseaction",
+    leasecontracts: "/register?section=leasecontracts",
+    assets: "/register?section=assets",
+    execution: "/register?section=execution",
+    announcements: "/register?section=announcements",
+    improvementsannouncements: "/register?section=improvementsannouncements",
+    compensationannouncements: "/register?section=compensationannouncements",
+    redemption: "/register?section=redemption",
+    assetsLarge: "/register?section=assetsLarge",
+    executionLarge: "/register?section=executionLarge",
+    announcementsLarge: "/register?section=announcementsLarge",
+    redemptionLarge: "/register?section=redemptionLarge",
   };
 
   const url = routes[page];
