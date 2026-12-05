@@ -634,9 +634,9 @@ const parseISO8601Duration = (iso8601Duration) => {
 
 export default function ViewOne(props) {
     const classes = useStyles();
-    const [data, setData] = React.useState({});
+    const [data, setData] = React.useState(props.initialData || {});
     const [datachange, setDataChange] = React.useState(0);
-    const [loaded, setLoaded] = React.useState(0);
+    const [loaded, setLoaded] = React.useState(props.initialData ? 1 : 0);
     const [userdata, setUserData] = React.useState({});
     const [userdataloaded, setUserDataLoaded] = React.useState(true);
 

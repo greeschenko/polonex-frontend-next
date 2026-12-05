@@ -6,6 +6,7 @@ import { Button, Container, Typography } from "@material-ui/core";
 import { apiGet, ProcedureListItem } from "../../lib/api";
 import { guestConfig } from "../../lib/guestConfig";
 import AuctionCardSSR from "../../src/AuctionCardSSR";
+import SiteLayoutSSR from "../../src/SiteLayoutSSR";
 
 const PAGE_SIZE = 20;
 
@@ -63,6 +64,7 @@ export default function AuctionsPage({ items, count, page, error }: Props) {
         <meta property="og:url" content="https://polonex.com.ua/auctions" />
       </Head>
 
+      <SiteLayoutSSR>
       <Container maxWidth="lg" style={{ paddingTop: 24, paddingBottom: 48 }}>
         <Typography variant="h4" component="h1" gutterBottom>
           Аукціони
@@ -101,6 +103,7 @@ export default function AuctionsPage({ items, count, page, error }: Props) {
           )}
         </div>
       </Container>
+      </SiteLayoutSSR>
     </>
   );
 }

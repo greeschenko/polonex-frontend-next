@@ -23,12 +23,13 @@ const useStyles = makeStyles((theme) => ({
     },
 }));
 
-const ShareButtons = ({ url = window.location.href }) => {
+const ShareButtons = ({ url }) => {
     const classes = useStyles();
+    const resolvedUrl = url || (typeof window !== "undefined" ? window.location.href : "");
 
     const handleShare = (platform) => {
         //const encodedUrl = encodeURIComponent(url);
-        const encodedUrl = url;
+        const encodedUrl = resolvedUrl;
 
         //const encodedUrl = "https://polonex.com.ua/site/cdb3/68e7ec88810efc9ba607c2cb"
 

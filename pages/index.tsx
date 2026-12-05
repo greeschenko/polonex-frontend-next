@@ -2,6 +2,7 @@ import React from "react";
 import { GetServerSideProps } from "next";
 import Head from "next/head";
 import NewLanding from "../src/legacy/landing/NewMain.js";
+import SiteLayoutSSR from "../src/SiteLayoutSSR";
 
 type Props = { renderedAt: string };
 
@@ -48,13 +49,15 @@ export default function Home({ renderedAt }: Props) {
         <meta property="og:url" content="https://polonex.com.ua/" />
         <meta property="og:locale" content="uk_UA" />
       </Head>
-      <div data-ssr="1" data-rendered-at={renderedAt}>
-        <NewLanding
-          config={guestConfig}
-          setPage={() => undefined}
-          setOpenLoader={() => undefined}
-        />
-      </div>
+      <SiteLayoutSSR>
+        <div data-ssr="1" data-rendered-at={renderedAt}>
+          <NewLanding
+            config={guestConfig}
+            setPage={() => undefined}
+            setOpenLoader={() => undefined}
+          />
+        </div>
+      </SiteLayoutSSR>
     </>
   );
 }

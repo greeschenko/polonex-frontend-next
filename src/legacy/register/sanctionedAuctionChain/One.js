@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import CircularProgress from "@material-ui/core/CircularProgress";
 
-export default function ViewOne({ id }) {
-    const [data, setData] = useState(null);
-    const [loading, setLoading] = useState(true);
+export default function ViewOne(props) {
+    const { id } = props;
+    const [data, setData] = useState(props.initialData || null);
+    const [loading, setLoading] = useState(props.initialData ? false : true);
 
     useEffect(() => {
+        if (props.initialData) { return; }
         fetch(`/api/cdb3/jobber/chains/one/${id}`)
             .then((res) => {
                 if (!res.ok) throw new Error("Request failed");
