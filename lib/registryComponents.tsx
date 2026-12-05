@@ -11,7 +11,6 @@ import ExecutionLargeOne from "../src/legacy/register/largePrivatization/executi
 import AnnouncementLargeOne from "../src/legacy/register/largePrivatization/announcement/One.js";
 import RedemptionLargeOne from "../src/legacy/register/largePrivatization/redemption/One.js";
 import SanctionedOne from "../src/legacy/register/sanctionedAuctionChain/One.js";
-import { guestConfig } from "./guestConfig";
 
 const noop = () => undefined;
 
@@ -38,10 +37,12 @@ export function RegistryEntityView({
   slug,
   id,
   initialData,
+  config,
 }: {
   slug: string;
   id: string;
   initialData: any;
+  config: any;
 }) {
   const Component = COMPONENTS[slug];
   if (!Component) return null;
@@ -49,7 +50,7 @@ export function RegistryEntityView({
     <Component
       id={id}
       initialData={initialData}
-      config={guestConfig}
+      config={config}
       setPage={noop}
       setOpenLoader={noop}
       setDataForEdit={noop}

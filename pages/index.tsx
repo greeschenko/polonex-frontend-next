@@ -3,31 +3,22 @@ import { GetServerSideProps } from "next";
 import Head from "next/head";
 import NewLanding from "../src/legacy/landing/NewMain.js";
 import SiteLayoutSSR from "../src/SiteLayoutSSR";
+import { getSessionConfig, UserConfig } from "../lib/session";
+import { setPageAdapter } from "../src/navigation";
 
-type Props = { renderedAt: string };
+type Props = { renderedAt: string; config: UserConfig };
 
-export const getServerSideProps: GetServerSideProps<Props> = async () => ({
-  props: { renderedAt: new Date().toISOString() },
-});
-
-const guestConfig = {
-  PROISTEST: false,
-  PRODOCURL: "https://procedure.prozorro.sale",
-  PROAUCTURL: "https://auction.prozorro.sale",
-  PROUSERID: "",
-  PROUSEREMAIL: "",
-  PROUSERROLE: "guest",
-  PROUSERTOCKEN: "",
-  PROUSERINFO: "",
-  PROUSERCRYPTINFO: "",
-  PROUSERREGISTERPERMISIONS: "",
-  PROUSERPERMISIONS: "",
-  PROUSERWORKGROUP: "",
-  PROUSERISAGENT: "",
-  PROUSEROTHERINFO: "",
+export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
+  const config = await getSessionConfig(ctx);
+  return {
+    props: {
+      renderedAt: new Date().toISOString(),
+      config,
+    },
+  };
 };
 
-export default function Home({ renderedAt }: Props) {
+export default function Home({ renderedAt, config }: Props) {
   return (
     <>
       <Head>
@@ -49,11 +40,11 @@ export default function Home({ renderedAt }: Props) {
         <meta property="og:url" content="https://polonex.com.ua/" />
         <meta property="og:locale" content="uk_UA" />
       </Head>
-      <SiteLayoutSSR>
+      <SiteLayoutSSR config={config}>
         <div data-ssr="1" data-rendered-at={renderedAt}>
           <NewLanding
-            config={guestConfig}
-            setPage={() => undefined}
+            config={config}
+            setPage={setPageAdapter}
             setOpenLoader={() => undefined}
           />
         </div>

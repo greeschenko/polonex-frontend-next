@@ -5,33 +5,36 @@ import { apiGet, ProcedureDetail } from "../../lib/api";
 import { nameOf } from "../../lib/registryMeta";
 import ViewOne from "../../src/legacy/auction/ViewOne.js";
 import SiteLayoutSSR from "../../src/SiteLayoutSSR";
-import { guestConfig } from "../../lib/guestConfig";
+import { getSessionConfig, UserConfig } from "../../lib/session";
 
 const noop = () => undefined;
 
 type Props = {
   id: string;
   item: ProcedureDetail | null;
+  config: UserConfig;
   error?: string;
 };
 
 export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
   const id = String(ctx.params?.id || "");
+  const config = await getSessionConfig(ctx);
   try {
     const res = await apiGet<ProcedureDetail>(`/cdb3/procedures/${id}`, undefined, 60);
-    return { props: { id, item: res.data || null } };
+    return { props: { id, item: res.data || null, config } };
   } catch (error) {
     return {
       props: {
         id,
         item: null,
+        config,
         error: error instanceof Error ? error.message : "API error",
       },
     };
   }
 };
 
-export default function AuctionDetail({ id, item, error }: Props) {
+export default function AuctionDetail({ id, item, config, error }: Props) {
   const title = item ? nameOf(item.title) || item.auctionId || id : "Аукціон";
   const description = item
     ? nameOf(item.description) ||
@@ -49,12 +52,12 @@ export default function AuctionDetail({ id, item, error }: Props) {
         <meta property="og:description" content={description.slice(0, 300)} />
         <meta property="og:url" content={`https://polonex.com.ua/auctions/${id}`} />
       </Head>
-      <SiteLayoutSSR>
+      <SiteLayoutSSR config={config}>
         {item ? (
           <ViewOne
             id={id}
             initialData={item}
-            config={guestConfig}
+            config={config}
             setPage={noop}
             setOpenLoader={noop}
             setDataForEdit={noop}

@@ -1,11 +1,20 @@
 import React from "react";
 import Head from "next/head";
 import Link from "next/link";
+import { GetServerSideProps } from "next";
 import { Container, Paper, Typography } from "@material-ui/core";
 import { REGISTRY_LIST } from "../../lib/registryMeta";
 import SiteLayoutSSR from "../../src/SiteLayoutSSR";
+import { getSessionConfig, UserConfig } from "../../lib/session";
 
-export default function RegistryHub() {
+type Props = { config: UserConfig };
+
+export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
+  const config = await getSessionConfig(ctx);
+  return { props: { config } };
+};
+
+export default function RegistryHub({ config }: Props) {
   return (
     <>
       <Head>
@@ -16,7 +25,7 @@ export default function RegistryHub() {
         />
         <link rel="canonical" href="https://polonex.com.ua/registry" />
       </Head>
-      <SiteLayoutSSR>
+      <SiteLayoutSSR config={config}>
         <Container maxWidth="md" style={{ paddingTop: 24, paddingBottom: 48 }}>
           <Typography variant="h4" component="h1" gutterBottom>
             Реєстр

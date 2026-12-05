@@ -1,21 +1,24 @@
 import React from "react";
-import MainMenu from "./legacy/landing/MainMenu.js";
 import Footer from "./legacy/landing/Footer.js";
+import SiteHeader from "./SiteHeader";
 import { guestConfig } from "../lib/guestConfig";
-
-const noop = () => undefined;
+import { UserConfig } from "../lib/session";
 
 type Props = {
   children: React.ReactNode;
+  config?: UserConfig;
   isMobile?: boolean;
 };
 
-// Повний layout як у SPA: хедер (MainMenu) + контент + футер.
-// MainMenu/Footer не використовують window під час рендеру, тому безпечні для SSR.
-export default function SiteLayoutSSR({ children, isMobile = false }: Props) {
+// Нативний SSR-layout: Next-хедер (реальні посилання, сесія) + legacy footer.
+export default function SiteLayoutSSR({
+  children,
+  config = guestConfig,
+  isMobile = false,
+}: Props) {
   return (
     <>
-      <MainMenu config={guestConfig} setPage={noop} setIsGuest={noop} />
+      <SiteHeader config={config} />
       {children}
       <Footer isMobile={isMobile} />
     </>

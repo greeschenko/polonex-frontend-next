@@ -11,6 +11,7 @@ import {
   itemTitle,
 } from "../../../lib/registryMeta";
 import SiteLayoutSSR from "../../../src/SiteLayoutSSR";
+import { getSessionConfig, UserConfig } from "../../../lib/session";
 
 const PAGE_SIZE = 20;
 
@@ -21,6 +22,7 @@ type Props = {
   items: any[];
   count: number;
   page: number;
+  config: UserConfig;
   error?: string;
 };
 
@@ -30,6 +32,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
   if (!meta) return { notFound: true };
 
   const page = Math.max(1, parseInt(String(ctx.query.page || "1"), 10) || 1);
+  const config = await getSessionConfig(ctx);
 
   if (!meta.listPath) {
     return {
@@ -40,6 +43,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
         items: [],
         count: 0,
         page,
+        config,
       },
     };
   }
@@ -57,6 +61,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
         items: res.data || [],
         count: res.count || 0,
         page,
+        config,
       },
     };
   } catch (error) {
@@ -67,6 +72,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
         items: [],
         count: 0,
         page,
+        config,
         error: error instanceof Error ? error.message : "API error",
       },
     };
@@ -80,6 +86,7 @@ export default function RegistryListPage({
   items,
   count,
   page,
+  config,
   error,
 }: Props) {
   const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
@@ -93,7 +100,7 @@ export default function RegistryListPage({
         />
         <link rel="canonical" href={`https://polonex.com.ua/registry/${slug}`} />
       </Head>
-      <SiteLayoutSSR>
+      <SiteLayoutSSR config={config}>
         <Container maxWidth="lg" style={{ paddingTop: 24, paddingBottom: 48 }}>
           <Typography variant="h4" component="h1" gutterBottom>
             {title}

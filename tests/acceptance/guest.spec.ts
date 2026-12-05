@@ -1,0 +1,68 @@
+import { test, expect } from "@playwright/test";
+import { isNext, shot } from "./helpers";
+
+test.describe("guest flows", () => {
+  test("landing: header and footer", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("body")).toContainText("Увійти");
+    await expect(page.locator("body")).toContainText("Контакти");
+    await shot(page, "01-landing");
+  });
+
+  test("registry opens from the landing menu", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("text=Реєстри").first().click();
+
+    if (isNext()) {
+      await expect(page).toHaveURL(/\/register$/);
+    }
+    await expect(page.locator("body")).toContainText("Реєстр");
+    await page.waitForTimeout(1000);
+    await shot(page, "02-registry");
+  });
+
+  test("login button opens PHP login form", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("text=Увійти").first().click();
+    await expect(page).toHaveURL(/\/prozorrosale\/user\/login/);
+    await expect(page.locator('input[name="LoginForm[username]"]')).toBeVisible();
+    await expect(page.locator('input[name="LoginForm[password]"]')).toBeVisible();
+    await shot(page, "03-login");
+  });
+
+  test("auction detail renders main blocks", async ({ page, request }) => {
+    const res = await request.get("/api/cdb3/procedures?limit=1&offset=0");
+    expect(res.ok()).toBeTruthy();
+    const payload = await res.json();
+    const id = payload?.data?.[0]?.id;
+    expect(id).toBeTruthy();
+
+    await page.goto(isNext() ? `/auctions/${id}` : `/site/cdb3/${id}`);
+    await expect(page.locator("body")).toContainText("Документи");
+    await expect(page.locator("body")).toContainText("Організатор");
+    await page.waitForTimeout(1000);
+    await shot(page, "04-auction-detail");
+  });
+
+  test("SEO registry pages", async ({ page }) => {
+    test.skip(!isNext(), "clean SEO registry URLs exist only in Next");
+
+    for (const [path, marker, name] of [
+      ["/registry", "Реєстр", "05-registry-hub"],
+      ["/registry/objects", "Об'єкти", "06-registry-objects"],
+      ["/registry/assets", "Активи", "07-registry-assets"],
+      ["/registry/announcements", "Оголошення", "08-registry-announcements"],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.locator("body")).toContainText(marker);
+      await shot(page, name);
+    }
+  });
+
+  test("legacy URLs redirect with 301", async ({ request }) => {
+    test.skip(!isNext(), "301 redirects exist only in Next");
+    const res = await request.get("/site/cdb3/auctions", { maxRedirects: 0 });
+    expect(res.status()).toBe(301);
+    expect(res.headers()["location"]).toContain("/auctions");
+  });
+});

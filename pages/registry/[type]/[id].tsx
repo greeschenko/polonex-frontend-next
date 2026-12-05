@@ -7,12 +7,14 @@ import { apiGet } from "../../../lib/api";
 import { REGISTRY, itemTitle, nameOf } from "../../../lib/registryMeta";
 import { RegistryEntityView } from "../../../lib/registryComponents";
 import SiteLayoutSSR from "../../../src/SiteLayoutSSR";
+import { getSessionConfig, UserConfig } from "../../../lib/session";
 
 type Props = {
   slug: string;
   title: string;
   id: string;
   item: any;
+  config: UserConfig;
   error?: string;
 };
 
@@ -21,10 +23,11 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
   const id = String(ctx.params?.id || "");
   const meta = REGISTRY[slug];
   if (!meta) return { notFound: true };
+  const config = await getSessionConfig(ctx);
 
   try {
     const res = await apiGet<any>(meta.detailPath(id), undefined, 60);
-    return { props: { slug, title: meta.title, id, item: res.data || null } };
+    return { props: { slug, title: meta.title, id, item: res.data || null, config } };
   } catch (error) {
     return {
       props: {
@@ -32,13 +35,14 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
         title: meta.title,
         id,
         item: null,
+        config,
         error: error instanceof Error ? error.message : "API error",
       },
     };
   }
 };
 
-export default function RegistryDetail({ slug, title, id, item, error }: Props) {
+export default function RegistryDetail({ slug, title, id, item, config, error }: Props) {
   const pageTitle = item ? itemTitle(item) : title;
   const description =
     nameOf(item?.description) ||
@@ -57,9 +61,9 @@ export default function RegistryDetail({ slug, title, id, item, error }: Props) 
         <meta property="og:description" content={description.slice(0, 300)} />
         <meta property="og:url" content={canonical} />
       </Head>
-      <SiteLayoutSSR>
+      <SiteLayoutSSR config={config}>
         {item ? (
-          <RegistryEntityView slug={slug} id={id} initialData={item} />
+          <RegistryEntityView slug={slug} id={id} initialData={item} config={config} />
         ) : (
           <Container maxWidth="md" style={{ paddingTop: 32 }}>
             <Typography variant="h5" component="h1" gutterBottom>
