@@ -74,7 +74,7 @@ export async function fillItemForm(page: Page) {
   // Стан державної реєстрації (MUI Select)
   await page.locator('[id="items.0.registrationDetails.registrationStatus"]').click();
   await page.waitForTimeout(300);
-  await page.getByRole("option").first().click();
+  await page.getByRole("option", { name: "Не зареєстровано" }).first().click();
 
   await page.getByRole("button", { name: "Далі", exact: true }).click();
   await page.waitForTimeout(1500);

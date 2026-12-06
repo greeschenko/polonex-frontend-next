@@ -2,6 +2,8 @@ import { test, expect } from "@playwright/test";
 import path from "path";
 import { USERS } from "./helpers/users";
 import { ensureUserPassword, login, logout } from "./helpers/auth";
+import { setAuctionStartInFiveMinutes } from "./helpers/date";
+import { placeBid } from "./helpers/bids";
 import {
   expectNoReactError,
   fillAccountsForm,
@@ -13,6 +15,9 @@ import {
 } from "./helpers/auction";
 
 test.describe.configure({ mode: "serial" });
+
+let draftTitle = "";
+let auctionId = "";
 
 // Фаза 1: організатор створює чернетку аукціону "Продаж майна (англійський)".
 test("English sale — phase 1: create draft", async ({ page }) => {
@@ -26,6 +31,7 @@ test("English sale — phase 1: create draft", async ({ page }) => {
   await expect(page).toHaveURL(/\/$/);
 
   const title = `E2E English Sale ${Date.now()}`;
+  draftTitle = title;
   const lotId = `E2E-${Date.now()}`;
 
   await openEnglishSaleForm(page);
@@ -52,13 +58,92 @@ test("English sale — phase 1: create draft", async ({ page }) => {
   await expect(page.locator("body")).toContainText(title);
 });
 
-// Фаза 2–5: публікація, ставки, підтвердження, протокол, договір, завершення.
-// Реалізуємо наступними кроками (селектори вже частково перевірені).
-test.fixme("English sale — phases 2–5: publish → bids → protocol → contract", async ({ page }) => {
-  // 7.  drafts list → edit our draft
-  // 8.  edit → publish
-  // 9.  verify auction page
-  // 10. logout org
+// Фаза 2: редагування чернетки → публікація → сторінка аукціону.
+test("English sale — phase 2: publish draft", async ({ page }) => {
+  test.setTimeout(15 * 60_000);
+  page.on("dialog", (dialog) => {
+    console.log("dialog:", dialog.message());
+    dialog.accept();
+  });
+
+  await login(page, USERS.org.email, USERS.org.password);
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.goto("/site/cdb3/drafts");
+  await page.waitForTimeout(2500);
+
+  console.log("phase 2 draftTitle:", draftTitle);
+  const editButtons = page.locator('button[aria-label="Edit"]');
+  console.log("draft edit buttons:", await editButtons.count());
+  await editButtons.first().click();
+  await page.waitForTimeout(2500);
+  console.log("draft edit opened:", page.url());
+
+  console.log("waiting title input...");
+  const titleInput = page.locator('input[name="title.uk_UA"]');
+  await titleInput.waitFor({ state: "visible", timeout: 20000 });
+  console.log("title input visible");
+  const openedTitle = await titleInput.inputValue();
+  console.log("opened title:", openedTitle);
+  expect(openedTitle).toMatch(/E2E English Sale/);
+  draftTitle = openedTitle;
+
+  // Оновлюємо старт, щоб він був у майбутньому на момент публікації.
+  console.log("resetting start date...");
+  await setAuctionStartInFiveMinutes(page);
+  console.log("start date set");
+
+  // Публікація доступна лише на кроці "docs" — проходимо Далі.
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole("button", { name: "Далі", exact: true }).click();
+    await page.waitForTimeout(1200);
+  }
+  console.log("on docs step");
+
+  console.log("publishing...");
+  await page
+    .getByRole("button", { name: "Затвердити та опублікувати в ЦБД", exact: true })
+    .click();
+  console.log("publish clicked");
+
+  // Після успіху застосунок робить alert і переходить на /site/cdb3/{id}.
+  await page.waitForURL(/\/(?:site\/cdb3|auctions)\/[a-f0-9]{24}/, {
+    timeout: 120_000,
+  });
+  auctionId = (page.url().match(/([a-f0-9]{24})$/) || [])[1] || "";
+  console.log("published auction:", auctionId);
+  expect(auctionId).toMatch(/^[a-f0-9]{24}$/);
+
+  await page.waitForTimeout(2000);
+  await expectNoReactError(page);
+  await page.screenshot({
+    path: "/tmp/opencode/e2e-english-published.png",
+    fullPage: true,
+  });
+});
+
+test("English sale — phase 3: bids from two members", async ({ page }) => {
+  test.setTimeout(15 * 60_000);
+  page.on("dialog", (dialog) => {
+    console.log("dialog:", dialog.message());
+    dialog.accept();
+  });
+
+  await ensureUserPassword(page, USERS.memb1.id, USERS.memb1.password);
+  await ensureUserPassword(page, USERS.memb2.id, USERS.memb2.password);
+
+  await login(page, USERS.memb1.email, USERS.memb1.password);
+  await placeBid(page, auctionId, 1010);
+  await logout(page);
+
+  await login(page, USERS.memb2.email, USERS.memb2.password);
+  await placeBid(page, auctionId, 1020);
+  await logout(page);
+});
+
+// Фаза 3–5: ставки, підтвердження, протокол, договір, завершення.
+// Реалізуємо наступними кроками.
+test.fixme("English sale — phases 3–5: bids → protocol → contract", async ({ page }) => {
   // 11. login memb1 → place bid → logout
   // 12. login memb2 → place bid → logout
   // 13. login admin → confirm both participants

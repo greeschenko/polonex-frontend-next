@@ -7,9 +7,9 @@ export const SESSION_INTERNAL_URL =
 
 export type UserConfig = typeof guestConfig;
 
-function toConfig(data: any): UserConfig {
+function toConfig(data: any, isProd: boolean): UserConfig {
   return {
-    PROISTEST: false,
+    PROISTEST: !isProd,
     PRODOCURL: "https://procedure.prozorro.sale",
     PROAUCTURL: "https://auction.prozorro.sale",
     PROUSERID: data?.id || "",
@@ -31,18 +31,21 @@ function toConfig(data: any): UserConfig {
 export async function getSessionConfig(
   ctx: GetServerSidePropsContext
 ): Promise<UserConfig> {
+  const host = String(ctx.req.headers.host || "").split(":")[0].toLowerCase();
+  const isProd = host === "polonex.com.ua" || host === "www.polonex.com.ua" || host === "skyline.auction";
+
   const cookie = ctx.req.headers.cookie;
-  if (!cookie) return { ...guestConfig };
+  if (!cookie) return { ...guestConfig, PROISTEST: !isProd };
 
   try {
     const res = await fetch(SESSION_INTERNAL_URL, {
       headers: { cookie, accept: "application/json" },
       cache: "no-store",
     });
-    if (!res.ok) return { ...guestConfig };
+    if (!res.ok) return { ...guestConfig, PROISTEST: !isProd };
     const data = await res.json();
-    return toConfig(data);
+    return toConfig(data, isProd);
   } catch {
-    return { ...guestConfig };
+    return { ...guestConfig, PROISTEST: !isProd };
   }
 }
