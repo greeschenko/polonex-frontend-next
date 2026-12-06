@@ -150,7 +150,7 @@ test("English sale — phase 3: bids from two members", async ({ page }) => {
   await logout(page);
 });
 
-test("English sale — phase 4: admin qualifies, auction runs", async ({ page }) => {
+test("English sale — phase 4: admin qualifies, auction runs", async ({ page, browser }) => {
   test.setTimeout(40 * 60_000);
   page.on("dialog", (dialog) => {
     console.log("dialog:", dialog.message());
@@ -186,8 +186,90 @@ test("English sale — phase 4: admin qualifies, auction runs", async ({ page })
     fullPage: true,
   });
 
-  await waitForAuctionEnd(page, auctionId, 20);
+  // Тримаємо сесію переможця (memb2) напоготові, щоб встигнути підписати протокол.
+  const winnerContext = await browser.newContext();
+  const winnerPage = await winnerContext.newPage();
+  await winnerPage.addInitScript(() => {
+    // @ts-expect-error browser context
+    window.alert = (msg: string) => console.log("[winner alert]", msg);
+  });
+  winnerPage.on("dialog", (dialog) => dialog.accept());
+  await login(winnerPage, USERS.memb2.email, USERS.memb2.password);
+  await winnerPage.goto(`/auctions/${auctionId}`);
+  await winnerPage.waitForTimeout(2000);
+
+  const finalStatus = await waitForAuctionEnd(page, auctionId, 20);
+  console.log("final status:", finalStatus);
   await logout(page);
+
+  // Одразу після завершення — протокол (вікно ~30 с).
+  await login(page, USERS.org.email, USERS.org.password);
+  await page.goto(`/auctions/${auctionId}`);
+  await page.waitForTimeout(2500);
+  const protocolBtn = page.getByRole("button", {
+    name: "Завантажити/оновити протокол",
+    exact: true,
+  });
+  console.log("protocol button:", await protocolBtn.count());
+  if (await protocolBtn.count()) {
+    await protocolBtn.click();
+    await page.waitForTimeout(1500);
+    const dialog = page
+      .locator('[role="dialog"]')
+      .filter({ hasText: "Протокол аукціону" })
+      .last();
+    const fixture = path.join(__dirname, "fixtures", "test-doc.pdf");
+    await dialog.locator('input[type="file"]').first().setInputFiles(fixture);
+    await page.waitForTimeout(1500);
+    await dialog.getByRole("button", { name: "Надіслати" }).click();
+    await page.waitForTimeout(4000);
+  }
+
+  console.log(
+    "after protocol buttons:",
+    (await page.locator("button").allInnerTexts()).filter(Boolean).slice(0, 50)
+  );
+  await page.screenshot({
+    path: "/tmp/opencode/e2e-after-protocol-auto.png",
+    fullPage: true,
+  });
+
+  // Переможець підписує протокол.
+  await winnerPage.reload();
+  await winnerPage.waitForTimeout(2000);
+  const winnerButtons = (await winnerPage.locator("button").allInnerTexts()).filter(Boolean);
+  console.log("winner buttons:", winnerButtons.slice(0, 50));
+  const winnerProtocol = winnerPage.getByRole("button", {
+    name: "Завантажити протокол",
+    exact: true,
+  });
+  console.log("winner protocol button:", await winnerProtocol.count());
+  if (await winnerProtocol.count()) {
+    await winnerProtocol.click();
+    await winnerPage.waitForTimeout(1200);
+    const wdlg = winnerPage
+      .locator('[role="dialog"]')
+      .filter({ hasText: "Протокол аукціону" })
+      .last();
+    const inputs = wdlg.locator('input[type="file"]');
+    const n = await inputs.count();
+    const fixture = path.join(__dirname, "fixtures", "test-doc.pdf");
+    for (let i = 0; i < n; i++) {
+      await inputs.nth(i).setInputFiles(fixture).catch(() => undefined);
+    }
+    await winnerPage.waitForTimeout(1500);
+    await wdlg.getByRole("button", { name: "Надіслати" }).click();
+    await winnerPage.waitForTimeout(3500);
+    console.log(
+      "winner after protocol body:",
+      (await winnerPage.locator("body").innerText()).slice(-800)
+    );
+  }
+  await winnerPage.screenshot({
+    path: "/tmp/opencode/e2e-winner-sign.png",
+    fullPage: true,
+  });
+  await winnerContext.close();
 });
 
 // Фаза 5: протокол → договір → завершення.

@@ -46,7 +46,7 @@ export async function waitForAuctionEnd(page: Page, auctionId: string, maxMinute
         return status;
       }
     }
-    await page.waitForTimeout(30_000);
+    await page.waitForTimeout(3_000);
   }
   throw new Error("Auction did not finish within " + maxMinutes + " minutes");
 }
