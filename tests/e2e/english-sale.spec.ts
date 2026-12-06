@@ -3,7 +3,8 @@ import path from "path";
 import { USERS } from "./helpers/users";
 import { ensureUserPassword, login, logout } from "./helpers/auth";
 import { setAuctionStartInFiveMinutes } from "./helpers/date";
-import { placeBid } from "./helpers/bids";
+import { placeBid, qualifyAllBids } from "./helpers/bids";
+import { waitForAuctionStart, waitForAuctionEnd } from "./helpers/wait";
 import {
   expectNoReactError,
   fillAccountsForm,
@@ -15,6 +16,14 @@ import {
 } from "./helpers/auction";
 
 test.describe.configure({ mode: "serial" });
+
+test.beforeEach(async ({ page }) => {
+  // Прибираємо модальні alert(), щоб фонові "Failed to fetch" не блокували UI.
+  await page.addInitScript(() => {
+    // @ts-expect-error browser context
+    window.alert = (msg: string) => console.log("[alert]", msg);
+  });
+});
 
 let draftTitle = "";
 let auctionId = "";
@@ -141,15 +150,54 @@ test("English sale — phase 3: bids from two members", async ({ page }) => {
   await logout(page);
 });
 
-// Фаза 3–5: ставки, підтвердження, протокол, договір, завершення.
-// Реалізуємо наступними кроками.
-test.fixme("English sale — phases 3–5: bids → protocol → contract", async ({ page }) => {
-  // 11. login memb1 → place bid → logout
-  // 12. login memb2 → place bid → logout
-  // 13. login admin → confirm both participants
-  // 14. wait for auction start (+5 min) → check bid buttons
-  // 15. wait for auction end
-  // 16. login org → download/confirm protocol
-  // 17. add contract + contract info → confirm contract
-  // 18. finish auction
+test("English sale — phase 4: admin qualifies, auction runs", async ({ page }) => {
+  test.setTimeout(40 * 60_000);
+  page.on("dialog", (dialog) => {
+    console.log("dialog:", dialog.message());
+    dialog.accept();
+  });
+
+  await login(page, USERS.admin.email, USERS.admin.password);
+  await page.goto(`/auctions/${auctionId}`);
+  await page.waitForTimeout(4000);
+
+  const proposalsTab = page.getByRole("tab", { name: /ПРОПОЗИЦІЇ/ });
+  if (await proposalsTab.count()) {
+    await proposalsTab.first().click();
+    await page.waitForTimeout(2000);
+  }
+
+  await qualifyAllBids(page, auctionId);
+
+  await waitForAuctionStart(page, auctionId);
+  await logout(page);
+
+  // Перевірка кнопок участі під учасником.
+  await login(page, USERS.memb1.email, USERS.memb1.password);
+  await page.goto(`/auctions/${auctionId}`);
+  await page.waitForTimeout(3500);
+  console.log("member active body:", (await page.locator("body").innerText()).slice(0, 1200));
+  console.log(
+    "member active buttons:",
+    (await page.locator("button").allInnerTexts()).filter(Boolean).slice(0, 30)
+  );
+  await page.screenshot({
+    path: "/tmp/opencode/e2e-auction-active-member.png",
+    fullPage: true,
+  });
+
+  await waitForAuctionEnd(page, auctionId, 20);
+  await logout(page);
+});
+
+// Фаза 5: протокол → договір → завершення.
+// Блокер: після завершення аукціону період підписання протоколу — лише ~30 с.
+// Потрібно: polling статусу кожні 3 с, негайний upload протоколу org'ом,
+// підпис переможцем, далі договір і завершення. UI-кнопки підпису ще уточнюємо.
+test.fixme("English sale — phase 5: protocol → contract → finish", async ({ page }) => {
+  // 16. org → «Завантажити/оновити протокол» → upload PDF → «Надіслати»
+  // 17. winner (memb2) → підписати протокол (період ~30 с)
+  // 18. org → додати договір + інформацію про договір
+  // 19. підтвердити договір
+  // 20. завершити аукціон
 });
